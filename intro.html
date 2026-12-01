@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dot Intro</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Archivo:wght@800&display=swap">
+<style>
+/* Layout: one full-bleed canvas stage. Mono HUD in the corners during the intro; the page content rises over the settled scene. */
+:root {
+  --bg: #000000;
+  --fg: #f2f2f0;
+  --dim: #8c8c90;
+  --line: #2a2a2e;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+html, body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--mono); overflow: hidden; }
+
+#field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; z-index: 0; }
+#field.settled { transition: opacity 1s ease; }
+
+/* ---------- intro HUD ---------- */
+.hud {
+  position: fixed; z-index: 5; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: opacity .5s ease; pointer-events: none;
+}
+.hud.off { opacity: 0; }
+.hud.tl { top: calc(28px + env(safe-area-inset-top, 0px)); left: max(38px, env(safe-area-inset-left, 0px)); }
+.hud.bl { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); left: max(38px, env(safe-area-inset-left, 0px)); }
+.hud.tr { top: calc(84px + env(safe-area-inset-top, 0px)); right: max(38px, env(safe-area-inset-right, 0px)); display: flex; gap: 18px; }
+.hud.tr b { color: var(--fg); font-weight: 600; }
+
+/* ---------- placeholder content over the settled scene ---------- */
+.after {
+  position: relative; z-index: 2; height: 100%; display: grid; place-content: center; gap: 28px; text-align: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  visibility: hidden;
+}
+.after.reveal { visibility: visible; }
+.after .eyebrow { font-size: 11px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+.after h1 {
+  margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(2.4rem, 9vw, 6.5rem); line-height: .95; letter-spacing: -.01em; text-wrap: balance;
+}
+.mask { display: block; overflow: hidden; }
+.mask > span { display: block; }
+.reveal .mask > span { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+.reveal .mask:nth-child(2) > span { animation-delay: .09s; }
+.reveal .eyebrow, .reveal p, .reveal .replay { animation: fade .9s ease .25s both; }
+@keyframes rise { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.after p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.6; }
+.replay {
+  justify-self: center; font: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); padding: 10px 18px; cursor: pointer;
+}
+.replay:hover { border-color: var(--dim); }
+.replay:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+@media (max-width: 520px) {
+  .hud.tr { top: auto; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .hud.bl { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<div class="hud tl" id="hudTop" aria-hidden="true">WODNJS.COM / IT DEVELOPER</div>
+<div class="hud tr" id="hudSlate" aria-hidden="true"><span id="slate">00 — BOOT · HOME</span><b id="pct">000 / 100</b></div>
+<div class="hud bl" id="hudRate" aria-hidden="true">STREAM <span id="rate">0120</span> PKT/S</div>
+
+<main class="after" id="after">
+  <div class="eyebrow">wodnjs.com · intro complete</div>
+  <h1><span class="mask"><span>Placeholder</span></span><span class="mask"><span>Content Here.</span></span></h1>
+  <p>인트로가 끝난 뒤 들어갈 본문 자리입니다.</p>
+  <button class="replay" id="replay" type="button">Replay intro</button>
+</main>
+
+<script>
+(() => {
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const pctEl = $('pct'), rateEl = $('rate'), slateEl = $('slate'), after = $('after');
+  const huds = [$('hudTop'), $('hudSlate'), $('hudRate')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Timeline (seconds)
+  //   0 .. COUNT        dot tunnel, counter 000 -> 100
+  //   T0 .. T0+TURN     push in, camera swings 90 degrees, dots settle onto streams
+  //   after             content rises over the dimmed scene, which keeps flowing
+  const FADE_IN = 0.95, COUNT = 1.6, HOLD = 0.35, T0 = COUNT + HOLD, TURN = 3.8, T_END = T0 + TURN;
+  const SLATES = [[0, '01 — SIGNALS · EVERYWHERE'], [0.34, '02 — STREAMS · ALIGN'], [0.7, '03 — CORE · ONE FLOW']];
+
+  let W = 0, H = 0, DPR = 1, F = 1, DC = 3;
+  const L = 1.5;                         // half length of the stream scene along world X
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    F = Math.max(H, W * 0.62) * DPR * 0.9;                  // focal length, device px
+    DC = Math.max(2.2, F * (L + 0.22) / (0.44 * canvas.width));   // camera distance that frames the scene
+  }
+
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = x => x * x * (3 - 2 * x);
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const pad = (n, w) => String(n).padStart(w, '0');
+
+  // ---- tunnel model ----------------------------------------------------
+  // Fixed ray directions. Each dot shoots out of the centre, slows into a
+  // diffuse core cloud (u < UC), then accelerates away along its ray. The
+  // camera sits on the tunnel axis, so rays aimed at it throw big dots past.
+  const RC = 0.17, UC = 0.6, GA = 1 / (2 * UC), GB = 11.5;
+  const radius = u => u < UC ? RC * Math.sqrt(u / UC) : RC * Math.exp(GA * (u - UC) + GB * (u - UC) * (u - UC));
+
+  // ---- stream model ----------------------------------------------------
+  // Strands run left to right along world X: three tangled inputs converge
+  // on a core at the origin, then fan out cleanly to three outputs.
+  let strands = [];
+  const NS = 27;
+  function strandPoint(st, s, out) {
+    out[0] = (s * 2 - 1) * L;
+    if (s < 0.5) {
+      const q = s * 2, e = smooth(q), w = Math.pow(Math.sin(Math.PI * q), 0.8);
+      out[1] = st.y0 * (1 - e) + st.a * w * Math.sin(q * 7 + st.p1) * (1 - 0.3 * q);
+      out[2] = st.a * 1.2 * w * Math.sin(q * 5.5 + st.p2);
+    } else {
+      const q = (s - 0.5) * 2, e = smooth(q), w = Math.sin(Math.PI * q);
+      out[1] = st.y1 * e + st.o1 * w * 0.1;
+      out[2] = st.o2 * w * 0.09;
+    }
+  }
+
+  let P = [];
+  function randDir() {
+    const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+    return [Math.cos(a) * r, Math.sin(a) * r, z];
+  }
+  function build() {
+    strands = [];
+    for (let j = 0; j < NS; j++) {
+      strands.push({ y0: ((j % 3) - 1) * 0.5, y1: ((Math.random() * 3 | 0) - 1) * 0.5,
+        a: 0.08 + Math.random() * 0.2, p1: Math.random() * 6.28, p2: Math.random() * 6.28,
+        o1: Math.random() * 2 - 1, o2: Math.random() * 2 - 1 });
+    }
+    const area = (W * H) / (1009 * 768);
+    const N = Math.round(7000 * Math.min(1.6, Math.max(0.55, Math.sqrt(area))));
+    P = [];
+    while (P.length < N) {
+      const d = randDir();
+      const len = Math.random() < 0.3 ? 1 : 2 + (Math.random() * 6 | 0), gap = 0.03 + Math.random() * 0.03;
+      const base = Math.random(), size = 0.6 + Math.random() * 0.6;
+      for (let i = 0; i < len; i++) {
+        const onStrand = Math.random() < 0.72, sc = randDir(), sr = 0.6 + Math.random() * 2.2;
+        P.push({
+          x: d[0] + (Math.random() - .5) * 0.004, y: d[1] + (Math.random() - .5) * 0.004, z: d[2],
+          u: (base + i * gap) % 1, size: size * (0.85 + Math.random() * 0.3),
+          dim: Math.random() < 0.18 ? 0.35 + Math.random() * 0.3 : 1, tw: Math.random(),
+          st: onStrand ? (Math.random() * NS | 0) : -1, s0: Math.random(),
+          jx: (Math.random() - .5) * 0.003, jy: (Math.random() - .5) * 0.003,
+          // drift target for dots that stay as ambient dust, and mid-flight scatter for the rest
+          ax: sc[0] * sr, ay: sc[1] * sr * 0.7, az: sc[2] * sr,
+          delay: 0.08 + Math.random() * 0.3
+        });
+      }
+    }
+    // space each strand's dots evenly so it reads as a dotted line
+    const count = new Array(NS).fill(0), seen = new Array(NS).fill(0);
+    for (const p of P) if (p.st >= 0) count[p.st]++;
+    for (const p of P) if (p.st >= 0) p.s0 = (seen[p.st]++ + Math.random() * 0.25) / count[p.st];
+  }
+
+  // ---- camera ----------------------------------------------------------
+  const cam = { px: 0, py: 0, pz: 0, fx: 1, fy: 0, fz: 0, rx: 0, ry: 0, rz: 1, ux: 0, uy: 1, uz: 0, dist: 1 };
+  function setCamera(e) {
+    // e: 0 = on the tunnel axis looking down it, 1 = side-on view of the streams
+    const turn = easeIO(clamp01((e - 0.16) / 0.74));
+    const th = turn * Math.PI / 2;
+    const push = Math.sin(Math.PI * clamp01(e / 0.42));              // fly into the cloud first
+    const dist = (1 - 0.34 * push) + (DC - 1) * easeIO(clamp01((e - 0.2) / 0.8));
+    const lift = Math.sin(Math.PI * turn) * 0.32;                     // arc over the scene while turning
+    cam.px = -Math.cos(th) * dist; cam.py = lift * dist; cam.pz = Math.sin(th) * dist; cam.dist = dist;
+    const n = Math.hypot(cam.px, cam.py, cam.pz);
+    cam.fx = -cam.px / n; cam.fy = -cam.py / n; cam.fz = -cam.pz / n;
+    // right = f x worldUp, up = r x f
+    let rx = -cam.fz, rz = cam.fx; const rn = Math.hypot(rx, rz); rx /= rn; rz /= rn;
+    cam.rx = rx; cam.ry = 0; cam.rz = rz;
+    cam.ux = -rz * cam.fy; cam.uy = rz * cam.fx - rx * cam.fz; cam.uz = rx * cam.fy;
+  }
+  const scr = [0, 0, 0];
+  function project(x, y, z) {
+    const dx = x - cam.px, dy = y - cam.py, dz = z - cam.pz;
+    const depth = dx * cam.fx + dy * cam.fy + dz * cam.fz;
+    scr[2] = depth;
+    if (depth < 0.05 * cam.dist) return false;
+    const k = F / depth;
+    scr[0] = canvas.width / 2 + (dx * cam.rx + dy * cam.ry + dz * cam.rz) * k;
+    scr[1] = canvas.height / 2 - (dx * cam.ux + dy * cam.uy + dz * cam.uz) * k;
+    return true;
+  }
+
+  // ---- wireframe boxes -------------------------------------------------
+  const EDGES = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+  function box(cx, cy, cz, hx, hy, hz, rot, alpha) {
+    const pts = [], c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < 8; i++) {
+      const x = (i & 1 ? hx : -hx), y = (i & 2 ? hy : -hy), z = (i & 4 ? hz : -hz);
+      if (!project(cx + x * c - z * s, cy + y, cz + x * s + z * c)) return;
+      pts.push(scr[0], scr[1]);
+    }
+    ctx.globalAlpha = alpha; ctx.beginPath();
+    for (const [a, b] of EDGES) { ctx.moveTo(pts[a * 2], pts[a * 2 + 1]); ctx.lineTo(pts[b * 2], pts[b * 2 + 1]); }
+    ctx.stroke();
+  }
+
+  const TAU = Math.PI * 2, tmp = [0, 0, 0];
+  let flow = 0;
+  function frame(t, dt) {
+    const cw = canvas.width, ch = canvas.height;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = '#fff';
+
+    const e = clamp01((t - T0) / TURN);
+    setCamera(e);
+    // tunnel flow: opening burst that settles, then a second surge while pushing in
+    flow += (0.16 + 0.6 * Math.exp(-t / 0.6) + 0.5 * Math.sin(Math.PI * clamp01(e / 0.45))) * dt;
+    const sflow = t * 0.045;
+    const roll = t * 0.04, cr = Math.cos(roll), sr = Math.sin(roll);
+    const base = 1.3 * DPR;
+
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      const m = e <= p.delay ? 0 : easeIO(clamp01((e - p.delay) / 0.56));
+
+      // tunnel position (local: x right, y down, z toward camera) -> world (X = tunnel axis)
+      let wx = 0, wy = 0, wz = 0, aT = 0, gT = 1;
+      if (m < 1) {
+        const u = (p.u + flow) % 1, s = radius(u);
+        wx = -p.z * s;
+        wy = -(p.x * sr + p.y * cr) * s * 0.86;
+        wz = (p.x * cr - p.y * sr) * s * 1.12;
+        aT = Math.min(1, u / 0.04) * Math.min(1, (1 - u) / 0.05) * p.dim * (u < UC ? 0.62 + 0.38 * p.tw : 1);
+        gT = 0.72 + 1.6 * Math.max(0, s - RC * 0.8);
+      }
+      // stream position
+      let a = aT, g = gT;
+      if (m > 0) {
+        let sx, sy, sz, aS;
+        if (p.st >= 0) {
+          const s = (p.s0 + sflow) % 1;
+          strandPoint(strands[p.st], s, tmp);
+          sx = tmp[0] + p.jx; sy = tmp[1] + p.jy; sz = tmp[2] + p.jx;
+          aS = Math.min(1, s / 0.03) * Math.min(1, (1 - s) / 0.03) * (0.7 + 0.3 * p.tw);
+        } else {
+          sx = p.ax * 1.4; sy = p.ay; sz = p.az; aS = 0.16 + 0.3 * p.tw * p.dim;
+        }
+        const sc = Math.sin(Math.PI * m) * 0.35;      // loosen mid-flight so the field reads as scattered
+        wx = wx + (sx - wx) * m + p.ax * sc;
+        wy = wy + (sy - wy) * m + p.ay * sc;
+        wz = wz + (sz - wz) * m + p.az * sc;
+        a = aT + (aS - aT) * m; g = gT + (0.8 - gT) * m;
+      }
+
+      if (!project(wx, wy, wz)) continue;
+      const px = scr[0], py = scr[1];
+      if (px < -20 || py < -20 || px > cw + 20 || py > ch + 20) continue;
+      let size = base * p.size * g / Math.pow(scr[2] / cam.dist, 1.9);
+      if (size > 5 * DPR) a *= Math.max(0.45, 1.3 - size / (20 * DPR));
+      if (a <= 0.02) continue;
+      ctx.globalAlpha = a;
+      if (size < 2.6 * DPR) ctx.fillRect(px - size / 2, py - size / 2, size, size);
+      else { if (size > 13 * DPR) size = 13 * DPR; ctx.beginPath(); ctx.arc(px, py, size / 2, 0, TAU); ctx.fill(); }
+    }
+
+    // wireframes fade in as the view settles
+    const wa = smooth(clamp01((e - 0.55) / 0.4));
+    if (wa > 0) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, DPR * 0.9);
+      box(0, 0, 0, 0.12, 0.17, 0.12, 0, wa * 0.75);
+      box(0, 0, 0, 0.07, 0.07, 0.07, t * 0.5, wa * 0.55);
+      for (let i = -1; i <= 1; i++) {
+        box(-L - 0.1, i * 0.5, 0, 0.085, 0.045, 0.045, 0, wa * 0.6);
+        box(L + 0.1, i * 0.5, 0, 0.085, 0.045, 0.045, 0, wa * 0.6);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- sequencing ------------------------------------------------------
+  let raf = 0, start = 0, last = 0, slateIdx = -1, revealed = false;
+  function loop(now) {
+    if (!start) { start = now; last = now; }
+    const t = (now - start) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
+
+    if (!revealed) {
+      canvas.style.opacity = clamp01(t / FADE_IN).toFixed(3);
+      if (t < T0) {
+        const prog = easeOut(clamp01(t / COUNT));
+        pctEl.textContent = pad(Math.round(prog * 100), 3) + ' / 100';
+        rateEl.textContent = pad(Math.round(120 + prog * 4800), 4);
+      } else {
+        const e = (t - T0) / TURN;
+        let idx = 0; for (let i = 0; i < SLATES.length; i++) if (e >= SLATES[i][0]) idx = i;
+        if (idx !== slateIdx) {
+          slateIdx = idx; slateEl.textContent = SLATES[idx][1];
+          huds[0].classList.add('off'); huds[2].classList.add('off');
+        }
+        pctEl.textContent = 'T+' + pad((t - T0).toFixed(1), 4);
+      }
+      if (t > T_END) reveal();
+    }
+    frame(t, dt);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function reveal() {
+    revealed = true;
+    huds.forEach(h => h.classList.add('off'));
+    canvas.classList.add('settled'); canvas.style.opacity = 0.5;
+    after.classList.add('reveal');
+  }
+
+  function play() {
+    cancelAnimationFrame(raf);
+    after.classList.remove('reveal');
+    canvas.classList.remove('settled'); canvas.style.opacity = 0;
+    huds.forEach(h => h.classList.remove('off'));
+    slateEl.textContent = '00 — BOOT · HOME'; pctEl.textContent = '000 / 100'; rateEl.textContent = '0120';
+    start = 0; flow = 0; slateIdx = -1; revealed = false;
+    build();
+    if (reduce) {            // no fly-through: show the settled scene and the content straight away
+      canvas.style.opacity = 0.5; frame(T_END + 1, 0); reveal(); return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  addEventListener('resize', () => { resize(); if (reduce) frame(T_END + 1, 0); });
+  $('replay').addEventListener('click', play);
+  resize(); play();
+})();
+</script>
+</body>
+</html>

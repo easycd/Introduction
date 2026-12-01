@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JAEWON — IT Developer</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;900&display=swap">
+<style>
+/* Layout: one fixed dot-field canvas behind everything; six chapters scroll over it and the dots re-form for each one.
+   Single dark look on purpose (continues the intro). */
+:root {
+  --bg: #000000;
+  --fg: #f2f2f0;
+  --dim: #8f8f94;
+  --faint: #55555a;
+  --line: #26262a;
+  --panel: rgba(8, 8, 10, .72);
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display: "Archivo", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif;
+  --body: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(20px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+@media (min-width: 900px) { :root { --gutter: max(56px, env(safe-area-inset-left, 0px)); --gutter-r: max(56px, env(safe-area-inset-right, 0px)); } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.7; overflow-x: hidden; }
+body.locked { overflow: hidden; height: 100vh; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+#field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; }
+
+.mono { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+/* ---------- intro HUD ---------- */
+.hud { position: fixed; z-index: 30; white-space: nowrap; transition: opacity .5s ease; pointer-events: none; }
+.hud.off { opacity: 0; }
+.hud.tl { top: calc(28px + env(safe-area-inset-top, 0px)); left: var(--gutter); }
+.hud.bl { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); left: var(--gutter); }
+.hud.tr { top: calc(84px + env(safe-area-inset-top, 0px)); right: var(--gutter-r); display: flex; gap: 18px; }
+.hud.tr b { color: var(--fg); font-weight: 600; }
+.skip { position: fixed; z-index: 31; right: var(--gutter-r); bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  font: inherit; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--dim); background: transparent; border: 1px solid var(--line); padding: 0 16px; min-height: 44px; cursor: pointer; transition: opacity .4s; }
+.skip:hover { color: var(--fg); border-color: var(--dim); }
+.skip.off { opacity: 0; pointer-events: none; }
+
+/* ---------- fixed chrome ---------- */
+.chrome { opacity: 0; transition: opacity .8s ease .3s; }
+.ready .chrome { opacity: 1; }
+.top { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) var(--gutter-r) 18px var(--gutter);
+  background: linear-gradient(#000 0%, rgba(0,0,0,.6) 60%, transparent); }
+.brand { font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: .01em; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.brand i { width: 7px; height: 7px; background: var(--fg); display: block; }
+.nav { display: flex; gap: 6px; }
+.nav a { text-decoration: none; transition: color .2s; padding: 14px 10px; }
+.skiplink { position: fixed; z-index: 50; left: 12px; top: -80px; background: var(--fg); color: var(--bg); padding: 12px 16px; text-decoration: none; }
+.skiplink:focus { top: 12px; }
+.nav a:hover, .nav a[aria-current="true"] { color: var(--fg); }
+@media (max-width: 700px) { .nav { display: none; } }
+.rail { position: fixed; z-index: 20; left: calc(var(--gutter) - 34px); top: 50%; transform: translateY(-50%); display: none; flex-direction: column; align-items: center; gap: 10px; }
+@media (min-width: 900px) { .rail { display: flex; } }
+.rail .track { width: 1px; height: 180px; background: var(--line); position: relative; }
+.rail .fill { position: absolute; inset: 0; background: var(--fg); transform-origin: top; transform: scaleY(0); }
+.slate { position: fixed; z-index: 20; right: var(--gutter-r); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 16px; }
+.slate b { color: var(--fg); font-weight: 600; }
+@media (max-width: 700px) { .slate { display: none; } }
+.bar-top { position: fixed; z-index: 21; top: 0; left: 0; right: 0; height: 2px; background: var(--fg); transform-origin: left; transform: scaleX(0); }
+
+/* ---------- chapters ---------- */
+main { position: relative; z-index: 2; }
+.ch { position: relative; padding: 18vh var(--gutter-r) 18vh var(--gutter); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { display: flex; gap: 14px; align-items: center; margin-bottom: 28px; }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--dim); }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.012em; text-wrap: balance; }
+h1 { font-size: clamp(2.7rem, 10.5vw, 9rem); }
+h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
+.ko { font-family: var(--body); font-weight: 900; text-transform: none; letter-spacing: -.03em; line-height: 1.12; }
+.lead { max-width: 34em; color: #c9c9cc; font-size: clamp(15px, 1.5vw, 18px); margin: 28px 0 0; }
+
+/* reveal primitives */
+.mask { display: block; overflow: hidden; padding-bottom: .06em; }
+.mask > span { display: block; transform: translateY(108%); transition: transform 1s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
+.in .mask > span, .mask.in > span { transform: none; }
+.rv { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 80ms); }
+.rv.in, .in .rv { opacity: 1; transform: none; }
+
+/* 01 hero */
+#hero { justify-content: flex-end; padding-bottom: 12vh; }
+.stats { display: flex; flex-wrap: wrap; gap: 28px 56px; margin-top: 54px; }
+.stat b { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 8px; }
+.cue { position: absolute; right: var(--gutter-r); bottom: 12vh; display: none; align-items: center; gap: 10px; }
+.cue i { width: 1px; height: 46px; background: linear-gradient(var(--fg), transparent); }
+@media (min-width: 900px) { .cue { display: flex; } }
+
+/* marquee that tracks scroll */
+.marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; background: var(--panel); position: relative; z-index: 2; }
+.marquee div { display: flex; gap: 48px; white-space: nowrap; will-change: transform; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1; text-transform: uppercase; }
+.marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--dim); }
+
+/* 02 principles: sticky title, list lights up as it passes */
+.split { display: grid; gap: 48px; }
+@media (min-width: 900px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8vw; align-items: start; } .split .pin { position: sticky; top: 24vh; } }
+.rules { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.rule { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px 12px; padding: 34px 0; border-top: 1px solid var(--line); opacity: .4; transition: opacity .5s ease; }
+.rule:last-child { border-bottom: 1px solid var(--line); }
+.rule.on { opacity: 1; }
+.rule h3 { margin: 0; font-family: var(--body); font-weight: 900; font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1.2; letter-spacing: -.03em; }
+.rule p { margin: 0; grid-column: 2; color: #c9c9cc; max-width: 30em; }
+.rule .mono { padding-top: .9em; }
+
+/* 03 projects: pinned, moves sideways while you scroll down */
+#projects { padding: 0; display: block; min-height: 0; }
+.h-wrap { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+.h-head { padding: calc(92px + env(safe-area-inset-top, 0px)) var(--gutter-r) 0 var(--gutter); display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.h-head h2 { font-size: clamp(1.8rem, 4.4vw, 3.4rem); }
+.h-track { flex: 1; display: flex; align-items: center; will-change: transform; padding-left: var(--gutter); }
+.card { flex: 0 0 min(78vw, 880px); margin-right: 5vw; border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  padding: clamp(22px, 3.2vw, 44px); display: grid; gap: 18px; min-width: 0; }
+.card header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.card .no { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 7vw, 5.5rem); line-height: .9; color: transparent; -webkit-text-stroke: 1px var(--dim); }
+.badge { border: 1px solid var(--dim); padding: 4px 10px; color: var(--fg); display: inline-flex; align-items: center; gap: 8px; }
+.badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
+.badge.dev i { background: transparent; border: 1px solid var(--fg); }
+.card h3 { margin: 0; font-family: var(--body); font-weight: 900; font-size: clamp(1.5rem, 3.6vw, 2.8rem); line-height: 1.15; letter-spacing: -.03em; }
+.card dl { margin: 0; display: grid; gap: 12px; }
+.card dl div { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 12px; }
+.card dt { padding-top: .3em; text-transform: none; letter-spacing: 0; font-family: var(--body); font-size: 13px; }
+.card dd { margin: 0; color: #d3d3d6; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags span { border: 1px solid var(--line); padding: 3px 9px; color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--fg); padding: 0 20px; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; background: var(--bg); transition: background .2s, color .2s; }
+.btn:hover { background: var(--fg); color: var(--bg); }
+.btn.ghost { border-color: var(--faint); color: #c9c9cc; }
+.btn.ghost:hover { background: var(--bg); color: var(--fg); border-color: var(--dim); }
+@media (max-width: 760px), (max-height: 640px) {   /* small screens: plain vertical stack, no pin */
+  #projects { height: auto !important; }
+  .h-wrap { position: static; height: auto; overflow: visible; }
+  .h-track { display: grid; gap: 20px; padding: 28px var(--gutter-r) 12vh var(--gutter); transform: none !important; }
+  .card { margin-right: 0; }
+  .h-head .count { display: none; }
+}
+
+/* 04 stack */
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px 32px; margin-top: 56px; }
+.group h3 { margin: 0 0 6px; }
+.group ul { list-style: none; margin: 0; padding: 0; }
+.group li { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); min-width: 0; }
+.group li b { font-family: var(--body); font-weight: 500; font-size: 17px; }
+.group li:hover b { text-decoration: underline; text-underline-offset: 5px; }
+
+/* 05 log: the line fills as you scroll */
+.log { position: relative; margin-top: 56px; padding-left: 34px; max-width: 760px; }
+@media (min-width: 900px) { .log { margin-left: auto; } }
+.log .bar { position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.log .bar i { position: absolute; inset: 0; background: var(--fg); transform-origin: top; transform: scaleY(0); }
+.entry { position: relative; padding: 0 0 46px; }
+.entry::before { content: ""; position: absolute; left: -33px; top: 8px; width: 9px; height: 9px; background: var(--bg); border: 1px solid var(--fg); }
+.entry h3 { margin: 6px 0 4px; font-family: var(--body); font-weight: 900; font-size: clamp(1.2rem, 2.4vw, 1.7rem); letter-spacing: -.02em; line-height: 1.3; }
+.entry p { margin: 0; color: #c9c9cc; }
+.entry.todo::before { border-style: dashed; border-color: var(--dim); }
+.entry.todo h3, .entry.todo p { color: var(--dim); }
+.todo-tag { border: 1px dashed var(--dim); padding: 2px 8px; margin-left: 10px; }
+
+/* 06 contact */
+#contact { text-align: center; align-items: center; }
+#contact .eyebrow::before { display: none; }
+#contact .links { justify-content: center; margin-top: 44px; }
+footer { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 26px var(--gutter-r) calc(70px + env(safe-area-inset-bottom, 0px)) var(--gutter); border-top: 1px solid var(--line); background: #000; }
+footer button { font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; letter-spacing: inherit; text-transform: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mask > span, .rv { transition: none; transform: none; opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<a class="skiplink mono" href="#hero" data-go="hero">본문으로 건너뛰기</a>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<!-- intro HUD -->
+<div class="hud tl mono" id="hudTop" aria-hidden="true">WODNJS.COM / IT DEVELOPER</div>
+<div class="hud tr mono" id="hudSlate" aria-hidden="true"><span id="iSlate">00 — BOOT · HOME</span><b id="iPct">000 / 100</b></div>
+<div class="hud bl mono" id="hudRate" aria-hidden="true">STREAM <span id="iRate">0120</span> PKT/S</div>
+<button class="skip" id="skip" type="button">Skip intro</button>
+
+<!-- fixed chrome -->
+<div class="chrome">
+  <div class="top">
+    <a class="brand" href="#hero" data-go="hero"><i></i>JAEWON</a>
+    <nav class="nav mono" aria-label="섹션">
+      <a href="#principles" data-go="principles">Principles</a>
+      <a href="#projects" data-go="projects">Projects</a>
+      <a href="#stack" data-go="stack">Stack</a>
+      <a href="#log" data-go="log">Log</a>
+      <a href="#contact" data-go="contact">Contact</a>
+    </nav>
+  </div>
+  <div class="bar-top" id="barTop" aria-hidden="true"></div>
+  <div class="rail mono" aria-hidden="true"><span id="railNo">000</span><span class="track"><span class="fill" id="railFill"></span></span></div>
+  <div class="slate mono" aria-hidden="true"><span id="slateName">01 — HELLO</span><b id="slatePct">000%</b></div>
+</div>
+
+<main>
+  <!-- 01 -->
+  <section class="ch" id="hero" data-form="0" data-name="01 — HELLO">
+    <div class="eyebrow mono rv">Jaewon / IT Developer / wodnjs.com</div>
+    <h1>
+      <span class="mask"><span>Shipped,</span></span>
+      <span class="mask" style="--i:1"><span>Still Running.</span></span>
+    </h1>
+    <p class="lead rv" style="--i:3">재원입니다. 서비스를 만들면 집에 있는 서버에 올려서 실제로 굴립니다. 기획부터 운영까지 혼자 합니다.</p>
+    <div class="stats">
+      <div class="stat rv" style="--i:4"><b data-count="3">00</b><span class="mono">만든 서비스</span></div>
+      <div class="stat rv" style="--i:5"><b data-count="8">00</b><span class="mono">명까지 한 방에서 (할리갈리)</span></div>
+      <div class="stat rv" style="--i:6"><b data-count="9">00</b><span class="mono">개 프로세스 (자동매매)</span></div>
+    </div>
+    <div class="cue mono" aria-hidden="true">Scroll<i></i></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div id="mq1">
+    <span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span>
+  </div></div>
+
+  <!-- 02 -->
+  <section class="ch" id="principles" data-form="1" data-name="02 — PRINCIPLES">
+    <div class="split">
+      <div class="pin">
+        <div class="eyebrow mono rv">02 / How I work</div>
+        <h2 class="ko"><span class="mask"><span>개발할 때</span></span><span class="mask" style="--i:1"><span>지키는 네 가지</span></span></h2>
+        <p class="lead rv" style="--i:2">프로젝트 세 개를 만들면서 굳어진 습관입니다.</p>
+      </div>
+      <ol class="rules">
+        <li class="rule"><span class="mono">01</span><h3>배포까지 한다</h3><p>내 컴퓨터에서만 돌아가면 아직 덜 만든 겁니다. 주소를 열어서 다른 사람이 써 보게 합니다.</p></li>
+        <li class="rule"><span class="mono">02</span><h3>판정은 서버가 한다</h3><p>누가 종을 먼저 쳤는지, 거기에 돌을 둘 수 있는지는 서버에서만 정합니다. 화면 쪽 코드를 건드려도 결과는 안 바뀝니다.</p></li>
+        <li class="rule"><span class="mono">03</span><h3>위험한 코드는 한곳에 모은다</h3><p>주문을 넣고 손절하는 코드는 C++ 프로세스 하나에만 있습니다. 나머지 프로세스는 돈에 손을 못 댑니다.</p></li>
+        <li class="rule"><span class="mono">04</span><h3>테스트를 통과해야 올린다</h3><p>게임 규칙과 API는 자동 테스트를 돌려 보고 나서 올립니다.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="ch" id="projects" data-form="2" data-name="03 — PROJECTS">
+    <div class="h-wrap">
+      <div class="h-head">
+        <div>
+          <div class="eyebrow mono rv">03 / Selected work</div>
+          <h2><span class="mask"><span>Projects</span></span></h2>
+        </div>
+        <div class="mono count"><b id="pNow" style="color:var(--fg)">01</b> / 03</div>
+      </div>
+      <div class="h-track" id="hTrack">
+        <article class="card">
+          <header><span class="no">01</span><span class="badge live mono"><i></i>Live · 2026.10</span></header>
+          <h3>실시간 온라인 오목</h3>
+          <dl>
+            <div><dt class="mono">만든 이유</dt><dd>친구들이랑 설치 없이 브라우저에서 오목을 두고 싶었습니다. 1대1도 하고 2대2도 하고요.</dd></div>
+            <div><dt class="mono">만든 것</dt><dd>렌주룰 금수(삼삼, 사사, 장목)를 판정합니다. 2대2 팀전, 관전, 채팅, 무승부와 재대국 신청, 전적 랭킹이 있고, 연결이 끊겨도 20초 안에 돌아오면 이어서 둘 수 있습니다.</dd></div>
+          </dl>
+          <div class="tags mono"><span>React</span><span>TypeScript</span><span>Node.js</span><span>Socket.IO</span><span>Docker</span></div>
+          <div class="links"><a class="btn" href="https://wodnjs.com/omok/">플레이</a><a class="btn ghost" href="https://github.com/easycd/Concave_Game">저장소</a></div>
+        </article>
+        <article class="card">
+          <header><span class="no">02</span><span class="badge live mono"><i></i>Live · 2026.10</span></header>
+          <h3>8인 온라인 할리갈리</h3>
+          <dl>
+            <div><dt class="mono">만든 이유</dt><dd>할리갈리는 누가 종을 먼저 쳤느냐로 승부가 갈립니다. 그걸 공정하게 가리는 게 제일 어려웠습니다.</dd></div>
+            <div><dt class="mono">만든 것</dt><dd>카드와 종 판정은 전부 서버에서 합니다. 2명부터 8명까지 한 방에서 할 수 있고, 잘못 치면 벌칙을 받습니다. 혼자 시험해 볼 수 있는 봇이 있고, 연결이 끊겨도 30초 동안은 자리를 지켜 줍니다.</dd></div>
+          </dl>
+          <div class="tags mono"><span>JavaScript</span><span>Node.js</span><span>SSE</span><span>Liquid Glass UI</span></div>
+          <div class="links"><a class="btn" href="https://wodnjs.com/haligali/">플레이</a><a class="btn ghost" href="https://github.com/easycd/Halli_Galli">저장소</a></div>
+        </article>
+        <article class="card">
+          <header><span class="no">03</span><span class="badge dev mono"><i></i>개발 중 · 2026.10</span></header>
+          <h3>나스닥 AI 자동매매</h3>
+          <dl>
+            <div><dt class="mono">만든 이유</dt><dd>AI한테 매매를 통째로 맡기는 건 위험하다고 생각했습니다. 그래서 살지 말지는 규칙이 정하고, AI는 말리는 역할만 합니다.</dd></div>
+            <div><dt class="mono">만든 것</dt><dd>1분봉마다 전략 4개가 신호를 냅니다. 그 신호를 뉴스, VIX, Claude의 판단으로 한 번 더 걸러서 주문합니다. 손절 주문은 진입과 동시에 걸리고, 프로세스 9개가 일을 나눠 맡습니다.</dd></div>
+          </dl>
+          <div class="tags mono"><span>C++23</span><span>Python</span><span>Svelte</span><span>gRPC</span><span>Claude</span></div>
+          <div class="links"><span class="mono">아직 공개하지 않았습니다</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="ch" id="stack" data-form="3" data-name="04 — STACK">
+    <div class="eyebrow mono rv">04 / Tools in production</div>
+    <h2><span class="mask"><span>Stack</span></span></h2>
+    <p class="lead rv" style="--i:1">옆에 적은 건 어디에 썼는지입니다.</p>
+    <div class="groups">
+      <div class="group rv"><h3 class="mono">Languages</h3><ul>
+        <li><b>TypeScript</b><span class="mono">오목</span></li><li><b>Python</b><span class="mono">NQT · FastAPI</span></li><li><b>C++23</b><span class="mono">매매 핵심</span></li><li><b>JavaScript</b><span class="mono">할리갈리</span></li></ul></div>
+      <div class="group rv" style="--i:1"><h3 class="mono">Frontend</h3><ul>
+        <li><b>React 18</b><span class="mono">오목 · 홈</span></li><li><b>Svelte</b><span class="mono">NQT 화면</span></li><li><b>Vite</b><span class="mono">빌드</span></li><li><b>SSE · Socket.IO</b><span class="mono">실시간</span></li></ul></div>
+      <div class="group rv" style="--i:2"><h3 class="mono">Backend</h3><ul>
+        <li><b>FastAPI</b><span class="mono">API</span></li><li><b>Node.js</b><span class="mono">홈 · 게임</span></li><li><b>gRPC</b><span class="mono">프로세스 간</span></li><li><b>SQLite</b><span class="mono">회원</span></li></ul></div>
+      <div class="group rv" style="--i:3"><h3 class="mono">Infra</h3><ul>
+        <li><b>Linux 홈서버</b><span class="mono">운영</span></li><li><b>systemd</b><span class="mono">서비스</span></li><li><b>Cloudflare Tunnel</b><span class="mono">공개</span></li><li><b>AWS Lightsail</b><span class="mono">중계</span></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="ch" id="log" data-form="4" data-name="05 — LOG">
+    <div class="eyebrow mono rv">05 / Timeline</div>
+    <h2><span class="mask"><span>Log</span></span></h2>
+    <div class="log" id="logBox">
+      <span class="bar"><i id="logFill"></i></span>
+      <div class="entry rv"><span class="mono">2026.11 · Project</span><h3>통합 로그인과 관리자 화면</h3><p>세 서비스 로그인을 하나로 합쳤습니다. 서버 상태와 접속 기록을 보는 관리자 화면도 만들었습니다.</p></div>
+      <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>할리갈리, 나스닥 자동매매 시작</h3><p>10월 13일에 자동매매, 27일에 할리갈리 첫 커밋을 올렸습니다.</p></div>
+      <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>실시간 온라인 오목 시작</h3><p>10월 5일에 첫 커밋을 올렸습니다. 지금은 wodnjs.com/omok에서 돌아가고 있습니다.</p></div>
+      <div class="entry todo rv"><span class="mono">연도 · Certificate<span class="todo-tag">입력 필요</span></span><h3>자격증 이름 (예: 정보처리기사)</h3><p>취득일, 발급 기관</p></div>
+      <div class="entry todo rv"><span class="mono">연도 · Education<span class="todo-tag">입력 필요</span></span><h3>학교 · 전공</h3><p>재학/졸업, 관심 과목</p></div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="ch" id="contact" data-form="5" data-name="06 — CONTACT">
+    <div class="eyebrow mono rv">06 / Contact</div>
+    <h1><span class="mask"><span>Say Hello.</span></span></h1>
+    <p class="lead rv" style="--i:2">코드는 GitHub에, 돌아가고 있는 서비스는 wodnjs.com에 있습니다.</p>
+    <div class="links rv" style="--i:3">
+      <a class="btn" href="https://github.com/easycd">GitHub</a>
+      <a class="btn ghost" href="https://wodnjs.com">wodnjs.com</a>
+      <span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>
+    </div>
+  </section>
+</main>
+
+<footer class="mono">
+  <span>© 2026 Jaewon · wodnjs.com</span>
+  <button type="button" id="replay">인트로 다시 보기</button>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const huds = [$('hudTop'), $('hudSlate'), $('hudRate')];
+
+  // Intro timeline (seconds): dot tunnel with counter, then push in + 90 degree turn onto the first formation.
+  const FADE_IN = 0.95, COUNT = 1.6, HOLD = 0.3, T0 = COUNT + HOLD, TURN = 3.0, T_END = T0 + TURN;
+
+  const DC = 3;                  // settled camera distance
+  let W = 0, H = 0, DPR = 1, F = 1, HW = 1, HH = 1, B = 1, wide = true;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; wide = W >= 860;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    F = Math.max(H, W * 0.62) * DPR * 0.9;
+    HW = canvas.width / 2 * DC / F; HH = canvas.height / 2 * DC / F; B = Math.min(HH, HW * 1.15);
+  }
+
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = x => x * x * (3 - 2 * x);
+  const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  const pad = (n, w) => String(n).padStart(w, '0');
+
+  // ---- tunnel model (intro, and again as the closing burst) ---------------
+  const RC = 0.17, UC = 0.6, GA = 1 / (2 * UC), GB = 11.5;
+  const radius = u => u < UC ? RC * Math.sqrt(u / UC) : RC * Math.exp(GA * (u - UC) + GB * (u - UC) * (u - UC));
+
+  let P = [], N = 0, gridCols = 1, gridRows = 1;
+  function randDir() {
+    const z = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+    return [Math.cos(a) * r, Math.sin(a) * r, z];
+  }
+  function build() {
+    const area = (W * H) / (1009 * 768);
+    N = Math.round(6200 * Math.min(1.5, Math.max(0.5, Math.sqrt(area))));
+    P = [];
+    while (P.length < N) {
+      const d = randDir();
+      const len = Math.random() < 0.3 ? 1 : 2 + (Math.random() * 6 | 0), gap = 0.03 + Math.random() * 0.03;
+      const base = Math.random(), size = 0.6 + Math.random() * 0.6;
+      for (let i = 0; i < len; i++) {
+        const sd = randDir(), sc = randDir(), sr = 0.6 + Math.random() * 2.2;
+        P.push({
+          x: d[0] + (Math.random() - .5) * 0.004, y: d[1] + (Math.random() - .5) * 0.004, z: d[2],
+          u: (base + i * gap) % 1, size: size * (0.85 + Math.random() * 0.3),
+          dim: Math.random() < 0.18 ? 0.35 + Math.random() * 0.3 : 1, tw: Math.random(),
+          sx: sd[0], sy: sd[1], sz: sd[2], r1: Math.random(), r2: Math.random(), r3: Math.random(),
+          ax: sc[0] * sr, ay: sc[1] * sr * 0.7, az: sc[2] * sr, delay: 0.08 + Math.random() * 0.3
+        });
+      }
+    }
+    N = P.length;
+    P.forEach((p, i) => p.i = i);
+    gridCols = Math.max(8, Math.round(Math.sqrt(N * HW / HH))); gridRows = Math.ceil(N / gridCols);
+  }
+
+  // ---- formations: where dot p sits in chapter k at time t ----------------
+  // out = [x, y, z, alpha]; world is seen from +z, x right, y up.
+  let burstFlow = 0;
+  function form(k, p, t, out) {
+    switch (k) {
+      case 0: {   // hero: slowly turning sphere
+        const R = (wide ? HH * 0.6 : HW * 0.58) * (p.r1 < 0.14 ? Math.cbrt(p.r2) * 0.9 : 1);
+        const a = t * 0.13, c = Math.cos(a), s = Math.sin(a);
+        const x = p.sx * c + p.sz * s, z = -p.sx * s + p.sz * c, y = p.sy;
+        const y2 = y * 0.94 - z * 0.34, z2 = y * 0.34 + z * 0.94;
+        out[0] = x * R + (wide ? HW * 0.46 : 0); out[1] = y2 * R + (wide ? HH * 0.06 : HH * 0.52); out[2] = z2 * R;
+        out[3] = (0.25 + 0.6 * (z2 + 1) / 2) * (0.6 + 0.4 * p.tw);
+        break;
+      }
+      case 1: {   // principles: rolling plane under the text
+        const x = (p.r1 * 2 - 1) * HW * 1.9, z = (p.r2 * 2 - 1.35) * 2.4;
+        out[0] = x; out[2] = z;
+        out[1] = -HH * 0.66 + 0.16 * Math.sin(x * 1.7 + t * 0.7) + 0.13 * Math.cos(z * 2.1 + t * 0.5);
+        out[3] = 0.4 + 0.4 * p.tw;
+        break;
+      }
+      case 2: {   // projects: three orbits around one core
+        const g = p.i % 3;
+        let x, y, z;
+        if (p.r3 < 0.1) { const r = 0.09 * B * Math.cbrt(p.r1); x = p.sx * r; y = p.sy * r; z = p.sz * r; }
+        else {
+          const r = (0.5 + 0.3 * g) * B + (p.r3 - .5) * 0.02, a = p.r1 * 6.2832 + t * (0.3 - 0.07 * g);
+          x = Math.cos(a) * r; z = Math.sin(a) * r; y = (p.r2 - .5) * 0.03;
+        }
+        const y2 = y * 0.3 - z * 0.95, z2 = y * 0.95 + z * 0.3;        // tilt toward the viewer
+        out[0] = x * 0.98 - y2 * 0.2; out[1] = x * 0.2 + y2 * 0.98 - HH * 0.05; out[2] = z2 - 0.4;
+        out[3] = 0.3 + 0.35 * p.tw;
+        break;
+      }
+      case 3: {   // stack: a lattice with a pulse running through it
+        const col = p.i % gridCols, row = (p.i / gridCols | 0) % gridRows;
+        const x = (col / (gridCols - 1) * 2 - 1) * HW * 1.06, y = (row / (gridRows - 1) * 2 - 1) * HH * 1.06;
+        const w = Math.sin(x * 1.5 + y * 1.2 - t * 0.9);
+        out[0] = x; out[1] = y; out[2] = 0.22 * w - 0.5;
+        out[3] = 0.1 + 0.5 * Math.pow(Math.max(0, w), 3);
+        break;
+      }
+      case 4: {   // log: a double helix beside the timeline
+        const strand = p.i % 2, rung = p.r3 < 0.2;
+        const v = rung ? Math.round(p.r1 * 26) / 26 : p.r1;
+        const a = v * 15 + t * 0.5, r = 0.2 * B;
+        const k1 = rung ? (p.r2 * 2 - 1) : (strand ? 1 : -1);
+        out[0] = Math.cos(a) * r * (wide ? 1 : 0.6) * k1 + (wide ? -HW * 0.52 : HW * 0.86);
+        out[1] = (v * 2 - 1) * HH * 1.35; out[2] = Math.sin(a) * r * k1;
+        out[3] = (rung ? 0.3 : 0.55 + 0.3 * p.tw) * (wide ? 1 : 0.5);
+        break;
+      }
+      default: {  // contact: the intro burst again
+        const u = (p.u + burstFlow) % 1, s = radius(u) * DC * 0.95;
+        out[0] = p.x * s * 1.12; out[1] = -p.y * s * 0.86; out[2] = p.z * s;
+        out[3] = Math.min(1, u / 0.04) * Math.min(1, (1 - u) / 0.05) * p.dim * (u < UC ? 0.62 + 0.38 * p.tw : 1) * 0.8;
+      }
+    }
+  }
+
+  // ---- camera --------------------------------------------------------------
+  const cam = { px: 0, py: 0, pz: DC, fx: 0, fy: 0, fz: -1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0, dist: DC };
+  function setCamera(e) {   // e: 0 = on the tunnel axis, 1 = settled view from +z
+    const turn = easeIO(clamp01((e - 0.16) / 0.74)), th = turn * Math.PI / 2;
+    const push = Math.sin(Math.PI * clamp01(e / 0.42));
+    const dist = (1 - 0.34 * push) + (DC - 1) * easeIO(clamp01((e - 0.2) / 0.8));
+    const lift = Math.sin(Math.PI * turn) * 0.32;
+    cam.px = -Math.cos(th) * dist; cam.py = lift * dist; cam.pz = Math.sin(th) * dist; cam.dist = dist;
+    const n = Math.hypot(cam.px, cam.py, cam.pz);
+    cam.fx = -cam.px / n; cam.fy = -cam.py / n; cam.fz = -cam.pz / n;
+    let rx = -cam.fz, rz = cam.fx; const rn = Math.hypot(rx, rz); rx /= rn; rz /= rn;
+    cam.rx = rx; cam.ry = 0; cam.rz = rz;
+    cam.ux = -rz * cam.fy; cam.uy = rz * cam.fx - rx * cam.fz; cam.uz = rx * cam.fy;
+  }
+
+  // ---- render --------------------------------------------------------------
+  const TAU = Math.PI * 2, A = [0, 0, 0, 0], Bf = [0, 0, 0, 0];
+  let flow = 0, fv = 0, fvTarget = 0, pointerX = 0, pointerY = 0, px = 0, py = 0;
+  function frame(t, dt, e) {
+    const cw = canvas.width, ch = canvas.height, hx = cw / 2, hy = ch / 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = '#fff';
+
+    setCamera(e);
+    flow += (0.16 + 0.6 * Math.exp(-t / 0.6) + 0.5 * Math.sin(Math.PI * clamp01(e / 0.45))) * dt;
+    burstFlow += 0.14 * dt;
+    fv += (fvTarget - fv) * Math.min(1, dt * 5);                 // ease toward the scroll position
+    px += (pointerX - px) * Math.min(1, dt * 3); py += (pointerY - py) * Math.min(1, dt * 3);
+    const k0 = Math.min(5, Math.floor(fv)), k1 = Math.min(5, k0 + 1), kf = smooth(fv - k0);
+    const roll = t * 0.04, cr = Math.cos(roll), sr = Math.sin(roll);
+    const base = 1.3 * DPR, intro = e < 1;
+    const parX = px * 0.06, parY = py * 0.05;
+
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      // settled position: blend of the two neighbouring formations, each dot leaving at its own moment
+      form(k0, p, t, A);
+      if (kf > 0 && k1 !== k0) {
+        form(k1, p, t, Bf);
+        const m2 = easeIO(clamp01((kf - p.r2 * 0.35) / 0.65));
+        const sc2 = Math.sin(Math.PI * m2) * 0.12;
+        A[0] += (Bf[0] - A[0]) * m2 + p.ax * sc2; A[1] += (Bf[1] - A[1]) * m2 + p.ay * sc2;
+        A[2] += (Bf[2] - A[2]) * m2 + p.az * sc2; A[3] += (Bf[3] - A[3]) * m2;
+      }
+      let wx = A[0] + parX * (1 + A[2]), wy = A[1] + parY * (1 + A[2]), wz = A[2], a = A[3], g = 0.8;
+
+      if (intro) {
+        const m = e <= p.delay ? 0 : easeIO(clamp01((e - p.delay) / 0.56));
+        if (m < 1) {
+          const u = (p.u + flow) % 1, s = radius(u);
+          const tx = -p.z * s, ty = -(p.x * sr + p.y * cr) * s * 0.86, tz = (p.x * cr - p.y * sr) * s * 1.12;
+          const aT = Math.min(1, u / 0.04) * Math.min(1, (1 - u) / 0.05) * p.dim * (u < UC ? 0.62 + 0.38 * p.tw : 1);
+          const gT = 0.72 + 1.6 * Math.max(0, s - RC * 0.8), sc = Math.sin(Math.PI * m) * 0.35;
+          wx = tx + (wx - tx) * m + p.ax * sc; wy = ty + (wy - ty) * m + p.ay * sc; wz = tz + (wz - tz) * m + p.az * sc;
+          a = aT + (a - aT) * m; g = gT + (g - gT) * m;
+        }
+      }
+
+      const dx = wx - cam.px, dy = wy - cam.py, dz = wz - cam.pz;
+      const depth = dx * cam.fx + dy * cam.fy + dz * cam.fz;
+      if (depth < 0.05 * cam.dist) continue;
+      const k = F / depth;
+      const sx = hx + (dx * cam.rx + dz * cam.rz) * k, sy = hy - (dx * cam.ux + dy * cam.uy + dz * cam.uz) * k;
+      if (sx < -20 || sy < -20 || sx > cw + 20 || sy > ch + 20) continue;
+      let size = base * p.size * g / Math.pow(depth / cam.dist, 1.9);
+      if (size > 5 * DPR) a *= Math.max(0.45, 1.3 - size / (20 * DPR));
+      if (a <= 0.02) continue;
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      if (size < 2.6 * DPR) ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
+      else { if (size > 13 * DPR) size = 13 * DPR; ctx.beginPath(); ctx.arc(sx, sy, size / 2, 0, TAU); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- scroll wiring -------------------------------------------------------
+  const sections = [...document.querySelectorAll('.ch')];
+  const projects = $('projects'), hTrack = $('hTrack');
+  const rules = [...document.querySelectorAll('.rule')];
+  const navLinks = [...document.querySelectorAll('.nav a')];
+  let anchors = [], pinned = false;
+
+  function layout() {
+    pinned = getComputedStyle(projects.querySelector('.h-wrap')).position === 'sticky';
+    if (pinned) {
+      projects.style.height = '';
+      const travel = Math.max(0, hTrack.scrollWidth - innerWidth);
+      projects.style.height = (innerHeight + travel) + 'px';
+      projects.dataset.travel = travel;
+    } else { projects.style.height = ''; hTrack.style.transform = ''; }
+    const vh = innerHeight;
+    anchors = sections.map(s => {
+      const top = s.offsetTop, bot = top + s.offsetHeight, mid = (top + bot) / 2;
+      const a = top + vh * 0.4, b = bot - vh * 0.4;
+      return { el: s, form: +s.dataset.form, a: a < b ? a : mid, b: a < b ? b : mid };
+    });
+  }
+
+  let lastSlate = '';
+  function onScroll() {
+    const y = scrollY, vh = innerHeight, c = y + vh / 2;
+    const max = Math.max(1, document.documentElement.scrollHeight - vh), prog = clamp01(y / max);
+
+    // which formation the dots should hold
+    let v = anchors[0].form, cur = anchors[0];
+    for (let i = 0; i < anchors.length; i++) {
+      const s = anchors[i], n = anchors[i + 1];
+      if (c >= s.a) { cur = s; v = s.form; if (n && c > s.b) { v = s.form + clamp01((c - s.b) / Math.max(1, n.a - s.b)) * (n.form - s.form); if (c > (s.b + n.a) / 2) cur = n; } }
+    }
+    fvTarget = v;
+
+    // chrome
+    $('railFill').style.transform = `scaleY(${prog})`; $('barTop').style.transform = `scaleX(${prog})`;
+    $('railNo').textContent = pad(Math.round(prog * 100), 3);
+    $('slatePct').textContent = pad(Math.round(prog * 100), 3) + '%';
+    if (cur.el.dataset.name !== lastSlate) {
+      lastSlate = cur.el.dataset.name; $('slateName').textContent = lastSlate;
+      navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === cur.el.id ? 'true' : 'false'));
+    }
+
+    // marquee drifts with scroll
+    $('mq1').style.transform = `translate3d(${-(y * 0.35) % 2000}px,0,0)`;
+
+    // principles: the row nearest the reading line lights up
+    let best = null, bd = 1e9;
+    for (const r of rules) { const b = r.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - vh * 0.5); if (d < bd) { bd = d; best = r; } }
+    for (const r of rules) r.classList.toggle('on', r === best && bd < vh * 0.45);
+
+    // projects: vertical scroll becomes sideways travel
+    if (pinned) {
+      const travel = +projects.dataset.travel || 0, q = clamp01((y - projects.offsetTop) / Math.max(1, travel));
+      hTrack.style.transform = `translate3d(${-q * travel}px,0,0)`;
+      $('pNow').textContent = pad(Math.min(3, 1 + Math.round(q * 2)), 2);
+    }
+
+    // log: the line fills as far as you have read
+    const lb = $('logBox').getBoundingClientRect();
+    $('logFill').style.transform = `scaleY(${clamp01((vh * 0.6 - lb.top) / Math.max(1, lb.height))})`;
+  }
+
+  // reveal on enter + count-up
+  function countUp(el) {
+    const to = +el.dataset.count, t0 = performance.now();
+    (function tick(now) { const q = clamp01((now - t0) / 1100); el.textContent = pad(Math.round(easeOut(q) * to), 2); if (q < 1) requestAnimationFrame(tick); })(t0);
+  }
+  let io = null;
+  function watch() {
+    const targets = document.querySelectorAll('main .mask, main .rv');
+    if (!('IntersectionObserver' in window) || reduce) { targets.forEach(t => t.classList.add('in')); document.querySelectorAll('[data-count]').forEach(e => e.textContent = pad(+e.dataset.count, 2)); return; }
+    io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in'); io.unobserve(en.target);
+      en.target.querySelectorAll('[data-count]').forEach(countUp);
+    }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(t => io.observe(t));
+  }
+
+  document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', ev => {
+    ev.preventDefault(); const el = $(a.dataset.go);
+    scrollTo({ top: a.dataset.go === 'hero' ? 0 : el.offsetTop + (el.id === 'projects' ? 2 : -20), behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  addEventListener('pointermove', ev => { pointerX = ev.clientX / innerWidth * 2 - 1; pointerY = -(ev.clientY / innerHeight * 2 - 1); }, { passive: true });
+
+  // ---- sequencing ----------------------------------------------------------
+  let raf = 0, start = 0, last = 0, done = false, skipAt = -1;
+  function loop(now) {
+    if (!start) { start = now; last = now; }
+    let t = (now - start) / 1000; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (skipAt >= 0) { start -= (T_END - 0.9 - skipAt) * 1000; t = T_END - 0.9; skipAt = -1; canvas.style.opacity = 1; }
+    let e = 1;
+    if (!done) {
+      e = clamp01((t - T0) / TURN);
+      canvas.style.opacity = clamp01(t / FADE_IN).toFixed(3);
+      if (t < T0) {
+        const prog = easeOut(clamp01(t / COUNT));
+        $('iPct').textContent = pad(Math.round(prog * 100), 3) + ' / 100';
+        $('iRate').textContent = pad(Math.round(120 + prog * 4800), 4);
+      } else {
+        $('iSlate').textContent = e < 0.5 ? '01 — SIGNALS · EVERYWHERE' : '02 — ALIGN · HELLO';
+        $('iPct').textContent = 'T+' + pad((t - T0).toFixed(1), 4);
+        huds[0].classList.add('off'); huds[2].classList.add('off');
+      }
+      if (e > 0.8) finish();
+    }
+    frame(t, dt, e);
+    raf = requestAnimationFrame(loop);
+  }
+  function finish() {
+    if (document.body.classList.contains('ready')) { if (lastT()) done = true; return; }
+    huds.forEach(h => h.classList.add('off')); $('skip').classList.add('off');
+    document.body.classList.remove('locked'); document.body.classList.add('ready');
+    layout(); onScroll(); watch();
+  }
+  const lastT = () => (performance.now() - start) / 1000 >= T_END;
+
+  function play() {
+    cancelAnimationFrame(raf);
+    scrollTo(0, 0);
+    document.body.classList.remove('ready'); document.body.classList.add('locked');
+    document.querySelectorAll('main .in').forEach(el => el.classList.remove('in'));
+    if (io) io.disconnect();
+    huds.forEach(h => h.classList.remove('off')); $('skip').classList.remove('off');
+    $('iSlate').textContent = '00 — BOOT · HOME'; $('iPct').textContent = '000 / 100'; $('iRate').textContent = '0120';
+    canvas.style.opacity = 0; start = 0; flow = 0; fv = 0; fvTarget = 0; done = false; skipAt = -1;
+    build();
+    if (reduce) { done = true; canvas.style.opacity = 1; finish(); done = true; start = performance.now() - T_END * 1000; raf = requestAnimationFrame(loop); return; }
+    raf = requestAnimationFrame(loop);
+  }
+
+  $('skip').addEventListener('click', () => { if (!done && start) skipAt = (performance.now() - start) / 1000; });
+  $('replay').addEventListener('click', play);
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { resize(); gridCols = Math.max(8, Math.round(Math.sqrt(N * HW / HH))); gridRows = Math.ceil(N / gridCols); if (document.body.classList.contains('ready')) { layout(); onScroll(); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (document.body.classList.contains('ready')) { layout(); onScroll(); } });
+
+  resize(); play();
+})();
+</script>
+</body>
+</html>
