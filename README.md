@@ -14,14 +14,15 @@
 ## 구성
 
 1. Hello: 소개와 숫자
-2. Principles: 개발할 때 지키는 네 가지
-3. Projects: 오목, 할리갈리, 나스닥 자동매매
-4. Stack: 기술과 쓴 곳
-5. Log: 연혁
-6. Contact: 링크
+2. Profile: 이름, 성별, 최종학력
+3. Training: 교육 수강 이력과 커리큘럼
+4. Principles: 개발할 때 지키는 네 가지
+5. Projects: 오목, 할리갈리, 나스닥 자동매매
+6. Stack: 기술과 쓴 곳
+7. Log: 연혁
+8. Contact: 링크
 
 ## 아직 채워야 할 것
 
-- 학교와 전공
 - 자격증
 - 공개 이메일

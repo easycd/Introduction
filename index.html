@@ -103,6 +103,24 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .cue i { width: 1px; height: 46px; background: linear-gradient(var(--fg), transparent); }
 @media (min-width: 900px) { .cue { display: flex; } }
 
+/* 02 profile */
+.facts { margin: 0; display: grid; }
+.fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 30px 0; border-top: 1px solid var(--line); }
+.fact:last-child { border-bottom: 1px solid var(--line); }
+.fact dd { margin: 0; font-weight: 900; font-size: clamp(1.6rem, 3.6vw, 2.8rem); line-height: 1.2; letter-spacing: -.03em; }
+.fact dd small { display: block; margin-top: 10px; font-weight: 400; }
+
+/* 03 training: course title stays put while its subjects scroll past */
+#training { justify-content: flex-start; }
+.course { display: grid; gap: 28px; margin-top: 72px; padding-top: 34px; border-top: 1px solid var(--fg); }
+@media (min-width: 900px) { .course { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6vw; align-items: start; } .course .pin { position: sticky; top: 22vh; } }
+.course header { display: grid; gap: 12px; justify-items: start; }
+.course h3 { margin: 0; font-weight: 900; font-size: clamp(1.7rem, 3.8vw, 3rem); line-height: 1.18; letter-spacing: -.03em; word-break: keep-all; }
+.subjects { list-style: none; margin: 0; padding: 0; display: grid; }
+@media (min-width: 620px) { .subjects.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; } }
+.subjects li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: clamp(1rem, 1.5vw, 1.15rem); font-weight: 500; word-break: keep-all; }
+.subjects li.rv { transition-delay: calc(var(--i, 0) * 45ms); }
+
 /* marquee that tracks scroll */
 .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; background: var(--panel); position: relative; z-index: 2; }
 .marquee div { display: flex; gap: 48px; white-space: nowrap; will-change: transform; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1; text-transform: uppercase; }
@@ -202,7 +220,8 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   <div class="top">
     <a class="brand" href="#hero" data-go="hero"><i></i>JAEWON</a>
     <nav class="nav mono" aria-label="섹션">
-      <a href="#principles" data-go="principles">Principles</a>
+      <a href="#profile" data-go="profile">Profile</a>
+      <a href="#training" data-go="training">Training</a>
       <a href="#projects" data-go="projects">Projects</a>
       <a href="#stack" data-go="stack">Stack</a>
       <a href="#log" data-go="log">Log</a>
@@ -222,7 +241,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
       <span class="mask"><span>Shipped,</span></span>
       <span class="mask" style="--i:1"><span>Still Running.</span></span>
     </h1>
-    <p class="lead rv" style="--i:3">재원입니다. 서비스를 만들면 집에 있는 서버에 올려서 실제로 굴립니다. 기획부터 운영까지 혼자 합니다.</p>
+    <p class="lead rv" style="--i:3">김재원입니다. 서비스를 만들면 집에 있는 서버에 올려서 실제로 굴립니다. 기획부터 운영까지 혼자 합니다.</p>
     <div class="stats">
       <div class="stat rv" style="--i:4"><b data-count="3">00</b><span class="mono">만든 서비스</span></div>
       <div class="stat rv" style="--i:5"><b data-count="8">00</b><span class="mono">명까지 한 방에서 (할리갈리)</span></div>
@@ -231,15 +250,73 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
     <div class="cue mono" aria-hidden="true">Scroll<i></i></div>
   </section>
 
+  <!-- 02 -->
+  <section class="ch" id="profile" data-form="1" data-name="02 — PROFILE">
+    <div class="split">
+      <div class="pin">
+        <div class="eyebrow mono rv">02 / Profile</div>
+        <h2 class="ko"><span class="mask"><span>김재원</span></span></h2>
+        <p class="mono rv" style="--i:1;margin:18px 0 0">Kim Jaewon</p>
+      </div>
+      <dl class="facts">
+        <div class="fact rv"><dt class="mono">이름</dt><dd>김재원</dd></div>
+        <div class="fact rv" style="--i:1"><dt class="mono">성별</dt><dd>남</dd></div>
+        <div class="fact rv" style="--i:2"><dt class="mono">최종학력</dt><dd>나사렛대학교<small class="mono">2017.03 ~ 2023.01</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="ch" id="training" data-form="2" data-name="03 — TRAINING">
+    <div class="eyebrow mono rv">03 / Training</div>
+    <h2 class="ko"><span class="mask"><span>교육 수강</span></span></h2>
+
+    <article class="course">
+      <header class="pin">
+        <span class="mono rv">2023.01 ~ 2024.01</span>
+        <h3 class="rv" style="--i:1">어소트락 아카데미</h3>
+        <span class="mono rv" style="--i:2">커리큘럼 04</span>
+      </header>
+      <ol class="subjects">
+        <li class="rv"><span class="mono">01</span>C / C++ / 자료구조 / STL / 알고리즘</li>
+        <li class="rv" style="--i:1"><span class="mono">02</span>Win32API 2D 게임 프로그래밍</li>
+        <li class="rv" style="--i:2"><span class="mono">03</span>DirectX 11 2D 게임 프로그래밍</li>
+        <li class="rv" style="--i:3"><span class="mono">04</span>DirectX 11 3D 게임 프로그래밍 / 고급 렌더링</li>
+      </ol>
+    </article>
+
+    <article class="course">
+      <header class="pin">
+        <span class="mono rv">2026.07 ~ 2026.12</span>
+        <h3 class="rv" style="--i:1">현대오토에버 모빌리티SW스쿨</h3>
+        <span class="mono rv" style="--i:2">커리큘럼 12</span>
+      </header>
+      <ol class="subjects two">
+        <li class="rv"><span class="mono">01</span>스마트팩토리 생산관리(MES), 품질관리</li>
+        <li class="rv" style="--i:1"><span class="mono">02</span>CPS / PHM</li>
+        <li class="rv" style="--i:2"><span class="mono">03</span>Python 프로그래밍 · 데이터 분석</li>
+        <li class="rv" style="--i:3"><span class="mono">04</span>C# 프로그래밍</li>
+        <li class="rv" style="--i:4"><span class="mono">05</span>머신비전 시스템 구현</li>
+        <li class="rv" style="--i:5"><span class="mono">06</span>JAVA 프로그래밍</li>
+        <li class="rv" style="--i:6"><span class="mono">07</span>SQL 프로그래밍</li>
+        <li class="rv" style="--i:7"><span class="mono">08</span>Vue · React 프로그래밍</li>
+        <li class="rv" style="--i:8"><span class="mono">09</span>도커 · 쿠버네티스</li>
+        <li class="rv" style="--i:9"><span class="mono">10</span>SFaaS · SCADA</li>
+        <li class="rv" style="--i:10"><span class="mono">11</span>Unreal</li>
+        <li class="rv" style="--i:11"><span class="mono">12</span>디지털 트윈 및 시뮬레이터</li>
+      </ol>
+    </article>
+  </section>
+
   <div class="marquee" aria-hidden="true"><div id="mq1">
     <span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span>
   </div></div>
 
-  <!-- 02 -->
-  <section class="ch" id="principles" data-form="1" data-name="02 — PRINCIPLES">
+  <!-- 04 -->
+  <section class="ch" id="principles" data-form="3" data-name="04 — PRINCIPLES">
     <div class="split">
       <div class="pin">
-        <div class="eyebrow mono rv">02 / How I work</div>
+        <div class="eyebrow mono rv">04 / How I work</div>
         <h2 class="ko"><span class="mask"><span>개발할 때</span></span><span class="mask" style="--i:1"><span>지키는 네 가지</span></span></h2>
         <p class="lead rv" style="--i:2">프로젝트 세 개를 만들면서 굳어진 습관입니다.</p>
       </div>
@@ -252,12 +329,12 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
     </div>
   </section>
 
-  <!-- 03 -->
-  <section class="ch" id="projects" data-form="2" data-name="03 — PROJECTS">
+  <!-- 05 -->
+  <section class="ch" id="projects" data-form="4" data-name="05 — PROJECTS">
     <div class="h-wrap">
       <div class="h-head">
         <div>
-          <div class="eyebrow mono rv">03 / Selected work</div>
+          <div class="eyebrow mono rv">05 / Selected work</div>
           <h2><span class="mask"><span>Projects</span></span></h2>
         </div>
         <div class="mono count"><b id="pNow" style="color:var(--fg)">01</b> / 03</div>
@@ -298,8 +375,8 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   </section>
 
   <!-- 04 -->
-  <section class="ch" id="stack" data-form="3" data-name="04 — STACK">
-    <div class="eyebrow mono rv">04 / Tools in production</div>
+  <section class="ch" id="stack" data-form="5" data-name="06 — STACK">
+    <div class="eyebrow mono rv">06 / Tools in production</div>
     <h2><span class="mask"><span>Stack</span></span></h2>
     <p class="lead rv" style="--i:1">옆에 적은 건 어디에 썼는지입니다.</p>
     <div class="groups">
@@ -315,22 +392,24 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   </section>
 
   <!-- 05 -->
-  <section class="ch" id="log" data-form="4" data-name="05 — LOG">
-    <div class="eyebrow mono rv">05 / Timeline</div>
+  <section class="ch" id="log" data-form="6" data-name="07 — LOG">
+    <div class="eyebrow mono rv">07 / Timeline</div>
     <h2><span class="mask"><span>Log</span></span></h2>
     <div class="log" id="logBox">
       <span class="bar"><i id="logFill"></i></span>
       <div class="entry rv"><span class="mono">2026.11 · Project</span><h3>통합 로그인과 관리자 화면</h3><p>세 서비스 로그인을 하나로 합쳤습니다. 서버 상태와 접속 기록을 보는 관리자 화면도 만들었습니다.</p></div>
       <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>할리갈리, 나스닥 자동매매 시작</h3><p>10월 13일에 자동매매, 27일에 할리갈리 첫 커밋을 올렸습니다.</p></div>
       <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>실시간 온라인 오목 시작</h3><p>10월 5일에 첫 커밋을 올렸습니다. 지금은 wodnjs.com/omok에서 돌아가고 있습니다.</p></div>
+      <div class="entry rv"><span class="mono">2026.07 ~ 2026.12 · Training</span><h3>현대오토에버 모빌리티SW스쿨</h3><p>스마트팩토리, 머신비전, 디지털 트윈까지 12개 과정</p></div>
+      <div class="entry rv"><span class="mono">2023.01 ~ 2024.01 · Training</span><h3>어소트락 아카데미</h3><p>C++와 DirectX 11로 2D, 3D 게임 프로그래밍</p></div>
+      <div class="entry rv"><span class="mono">2017.03 ~ 2023.01 · Education</span><h3>나사렛대학교</h3></div>
       <div class="entry todo rv"><span class="mono">연도 · Certificate<span class="todo-tag">입력 필요</span></span><h3>자격증 이름 (예: 정보처리기사)</h3><p>취득일, 발급 기관</p></div>
-      <div class="entry todo rv"><span class="mono">연도 · Education<span class="todo-tag">입력 필요</span></span><h3>학교 · 전공</h3><p>재학/졸업, 관심 과목</p></div>
     </div>
   </section>
 
   <!-- 06 -->
-  <section class="ch" id="contact" data-form="5" data-name="06 — CONTACT">
-    <div class="eyebrow mono rv">06 / Contact</div>
+  <section class="ch" id="contact" data-form="7" data-name="08 — CONTACT">
+    <div class="eyebrow mono rv">08 / Contact</div>
     <h1><span class="mask"><span>Say Hello.</span></span></h1>
     <p class="lead rv" style="--i:2">코드는 GitHub에, 돌아가고 있는 서비스는 wodnjs.com에 있습니다.</p>
     <div class="links rv" style="--i:3">
@@ -342,7 +421,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
 </main>
 
 <footer class="mono">
-  <span>© 2026 Jaewon · wodnjs.com</span>
+  <span>© 2026 Kim Jaewon · wodnjs.com</span>
   <button type="button" id="replay">인트로 다시 보기</button>
 </footer>
 
@@ -420,14 +499,30 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
         out[3] = (0.25 + 0.6 * (z2 + 1) / 2) * (0.6 + 0.4 * p.tw);
         break;
       }
-      case 1: {   // principles: rolling plane under the text
+      case 1: {   // profile: one wide ring around the page
+        const a = p.r1 * 6.2832 + t * 0.1, r = B * 0.92 + (p.r2 - .5) * 0.07 * (p.r3 < 0.3 ? 4 : 1);
+        const x = Math.cos(a) * r, z = Math.sin(a) * r, y = (p.r3 - .5) * 0.05;
+        const y2 = y * 0.42 - z * 0.91, z2 = y * 0.91 + z * 0.42;
+        out[0] = x * 0.97 - y2 * 0.24; out[1] = x * 0.24 + y2 * 0.97; out[2] = z2 - 0.3;
+        out[3] = 0.22 + 0.4 * p.tw;
+        break;
+      }
+      case 2: {   // training: steps climbing left to right
+        const n = wide ? 12 : 7, j = Math.min(n - 1, p.r1 * n | 0), top = p.r3 < 0.34;
+        const h = (0.12 + (j + 1) / n * 0.5) * HH * (0.96 + 0.04 * Math.sin(t * 0.8 + j));
+        out[0] = (-1 + (j + ((p.r1 * n) % 1) * 0.82) * 2 / n) * HW * 1.02;
+        out[1] = -HH * 1.02 + (top ? h : p.r2 * h); out[2] = (p.r3 - .5) * 0.25 - 0.3;
+        out[3] = top ? 0.3 + 0.25 * p.tw : 0.05 + 0.1 * p.tw;
+        break;
+      }
+      case 3: {   // principles: rolling plane under the text
         const x = (p.r1 * 2 - 1) * HW * 1.9, z = (p.r2 * 2 - 1.35) * 2.4;
         out[0] = x; out[2] = z;
         out[1] = -HH * 0.66 + 0.16 * Math.sin(x * 1.7 + t * 0.7) + 0.13 * Math.cos(z * 2.1 + t * 0.5);
         out[3] = 0.4 + 0.4 * p.tw;
         break;
       }
-      case 2: {   // projects: three orbits around one core
+      case 4: {   // projects: three orbits around one core
         const g = p.i % 3;
         let x, y, z;
         if (p.r3 < 0.1) { const r = 0.09 * B * Math.cbrt(p.r1); x = p.sx * r; y = p.sy * r; z = p.sz * r; }
@@ -440,7 +535,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
         out[3] = 0.3 + 0.35 * p.tw;
         break;
       }
-      case 3: {   // stack: a lattice with a pulse running through it
+      case 5: {   // stack: a lattice with a pulse running through it
         const col = p.i % gridCols, row = (p.i / gridCols | 0) % gridRows;
         const x = (col / (gridCols - 1) * 2 - 1) * HW * 1.06, y = (row / (gridRows - 1) * 2 - 1) * HH * 1.06;
         const w = Math.sin(x * 1.5 + y * 1.2 - t * 0.9);
@@ -448,7 +543,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
         out[3] = 0.1 + 0.5 * Math.pow(Math.max(0, w), 3);
         break;
       }
-      case 4: {   // log: a double helix beside the timeline
+      case 6: {   // log: a double helix beside the timeline
         const strand = p.i % 2, rung = p.r3 < 0.2;
         const v = rung ? Math.round(p.r1 * 26) / 26 : p.r1;
         const a = v * 15 + t * 0.5, r = 0.2 * B;
@@ -495,7 +590,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
     burstFlow += 0.14 * dt;
     fv += (fvTarget - fv) * Math.min(1, dt * 5);                 // ease toward the scroll position
     px += (pointerX - px) * Math.min(1, dt * 3); py += (pointerY - py) * Math.min(1, dt * 3);
-    const k0 = Math.min(5, Math.floor(fv)), k1 = Math.min(5, k0 + 1), kf = smooth(fv - k0);
+    const k0 = Math.min(7, Math.floor(fv)), k1 = Math.min(7, k0 + 1), kf = smooth(fv - k0);
     const roll = t * 0.04, cr = Math.cos(roll), sr = Math.sin(roll);
     const base = 1.3 * DPR, intro = e < 1;
     const parX = px * 0.06, parY = py * 0.05;
