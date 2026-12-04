@@ -167,7 +167,7 @@ window.CONTENT = {
     all: [
       { name: "소개 페이지", group: "웹 · 온라인 게임", when: "2026.12", desc: "지금 보고 계신 페이지입니다. 흰 점 애니메이션을 캔버스로 직접 그렸습니다.", tags: ["HTML", "Canvas", "JavaScript"], url: "https://github.com/easycd/Introduction" },
       { name: "wodnjs.com 홈페이지", group: "웹 · 온라인 게임", when: "2026.11", desc: "오목, 할리갈리를 한 계정으로 쓰는 통합 로그인과 관리자 화면이 있는 홈페이지입니다.", tags: ["React", "Node.js", "SQLite"], url: "" },
-      { name: "8인 온라인 할리갈리", group: "웹 · 온라인 게임", when: "2026.10", desc: "2명부터 8명까지 한 방에서 하는 할리갈리입니다. 종 판정은 서버가 합니다.", tags: ["JavaScript", "Node.js", "SSE"], url: "https://github.com/easycd/Halli_Galli" },
+      { name: "8인 온라인 할리갈리", group: "웹 · 온라인 게임", when: "2026.10", desc: "2명부터 8명까지 한 방에서 하는 할리갈리입니다. 판정은 서버가 합니다.", tags: ["JavaScript", "Node.js", "SSE"], url: "https://github.com/easycd/Halli_Galli" },
       { name: "데바데2D", group: "웹 · 온라인 게임", when: "2026.10", desc: "1대4 추격전 규칙을 2D 브라우저 온라인 게임으로 옮긴 프로토타입입니다.", tags: ["JavaScript", "Node.js", "Canvas"], url: "https://github.com/easycd/Dead_by_Daylight_2D" },
       { name: "실시간 온라인 오목", group: "웹 · 온라인 게임", when: "2026.10", desc: "1대1과 2대2로 두는 오목입니다. 렌주룰 금수를 판정합니다.", tags: ["React", "TypeScript", "Socket.IO"], url: "https://github.com/easycd/Concave_Game" },
 
@@ -179,13 +179,13 @@ window.CONTENT = {
       { name: "식품 영양성분 조회", group: "AI · 데이터", when: "2026.09", desc: "식품 이름으로 칼로리와 영양성분을 찾아 CSV로 저장합니다.", tags: ["Python", "BeautifulSoup", "pandas"], url: "https://github.com/easycd/Food-Information-Search" },
 
       { name: "냠냠지도", group: "모바일 앱", when: "2026.11 ~", desc: "다녀온 맛집을 지역별로 저장하고 지도로 보고 카카오톡으로 공유하는 앱입니다.", tags: ["Kotlin", "Jetpack Compose", "Room"], url: "https://github.com/easycd/YumYumMap" },
-      { name: "다음에 가게", group: "모바일 앱", when: "2026.10 ~ 11", desc: "운전 중 지나친 가게를 말로 저장하는 차량용 앱입니다. 현대자동차그룹 공모전 출품작입니다.", tags: ["Kotlin", "Pleos Connect SDK"], url: "https://github.com/easycd/Hyundai_Pleos_App_Competition" },
-      { name: "CarDiary", group: "모바일 앱", when: "2026.09 ~ 11", desc: "자동차 관리 기록을 남기는 다이어리 앱입니다.", tags: ["Dart", "Flutter"], url: "" },
-      { name: "PC방 좌석 현황 앱", group: "모바일 앱", when: "2022.09 ~ 12", desc: "PC방 60개 좌석의 사용 여부를 실시간으로 보여 주는 앱입니다. 대학교 졸업작품입니다.", tags: ["Java", "Android", "Firebase"], url: "https://github.com/easycd/PCroom-seat-monitor" },
+      { name: "다음에 가게", group: "모바일 앱", when: "2026.10 ~ 2026.11", desc: "운전 중 지나친 가게를 말로 저장하는 차량용 앱입니다. 현대자동차그룹 공모전 출품작입니다.", tags: ["Kotlin", "Pleos Connect SDK"], url: "https://github.com/easycd/Hyundai_Pleos_App_Competition" },
+      { name: "CarDiary", group: "모바일 앱", when: "2026.09 ~ 2026.11", desc: "자동차 관리 기록을 남기는 다이어리 앱입니다.", tags: ["Dart", "Flutter"], url: "" },
+      { name: "PC방 좌석 현황 앱", group: "모바일 앱", when: "2022.09 ~ 2022.12", desc: "PC방 60개 좌석의 사용 여부를 실시간으로 보여 주는 앱입니다. 대학교 졸업작품입니다.", tags: ["Java", "Android", "Firebase"], url: "https://github.com/easycd/PCroom-seat-monitor" },
 
       { name: "Space Simulator", group: "C++ · 그래픽스", when: "2023.12 ~ 2024.01", desc: "DirectX 11로 만든 태양계 3D 데모와 자체 게임 엔진입니다.", tags: ["C++", "DirectX 11", "HLSL"], url: "https://github.com/easycd/Space_Simulator" },
-      { name: "Hollow Knight 2D 모작", group: "C++ · 그래픽스", when: "2023.07 ~ 10", desc: "플레이어 동작과 보스 두 마리의 패턴을 직접 만든 엔진 위에 구현했습니다.", tags: ["C++20", "Direct3D 11", "FMOD"], url: "https://github.com/easycd/HollowKnight_Direct2D" },
-      { name: "메이플스토리 모작", group: "C++ · 그래픽스", when: "2023.03 ~ 04", desc: "Windows API만으로 캐릭터 조작, 스킬, 몬스터와 보스 전투를 구현한 2D 게임입니다.", tags: ["C++", "WinAPI", "GDI"], url: "https://github.com/easycd/WinAPI_MapleStory" },
+      { name: "Hollow Knight 2D 모작", group: "C++ · 그래픽스", when: "2023.07 ~ 2023.10", desc: "플레이어 동작과 보스 두 마리의 패턴을 직접 만든 엔진 위에 구현했습니다.", tags: ["C++20", "Direct3D 11", "FMOD"], url: "https://github.com/easycd/HollowKnight_Direct2D" },
+      { name: "메이플스토리 모작", group: "C++ · 그래픽스", when: "2023.03 ~ 2023.04", desc: "Windows API만으로 캐릭터 조작, 스킬, 몬스터와 보스 전투를 구현한 2D 게임입니다.", tags: ["C++", "WinAPI", "GDI"], url: "https://github.com/easycd/WinAPI_MapleStory" },
     ],
   },
 
@@ -193,7 +193,6 @@ window.CONTENT = {
   stack: {
     eyebrow: "06 / Tools in production",
     title: ["Stack"],
-    lead: "옆에 적은 건 어디에 썼는지입니다.",
     groups: [
       { name: "Languages", items: [
         { name: "TypeScript", used: "오목" },
@@ -202,7 +201,7 @@ window.CONTENT = {
         { name: "JavaScript", used: "할리갈리" },
       ] },
       { name: "Frontend", items: [
-        { name: "React 18", used: "오목 · 홈" },
+        { name: "React", used: "오목 · 홈" },
         { name: "Svelte", used: "NQT 화면" },
         { name: "Vite", used: "빌드" },
         { name: "SSE · Socket.IO", used: "실시간" },
