@@ -153,18 +153,21 @@ window.CONTENT = {
     // 어디에도 없는 태그는 회색으로 나옵니다. color는 #으로 시작하는 색 값입니다.
     tagKinds: [
       { name: "언어", color: "#7cc7ff", tags: ["HTML", "JavaScript", "TypeScript", "Python", "C++", "C++20", "C++23", "HLSL", "Kotlin", "Java", "Dart"] },
-      { name: "프레임워크 · 라이브러리", color: "#86e3a4", tags: ["React", "Node.js", "Canvas", "Socket.IO", "SSE", "Jetpack Compose", "Flutter", "Android", "Pleos Connect SDK", "Tkinter", "Streamlit"] },
+      { name: "프레임워크 · 라이브러리", color: "#86e3a4", tags: ["React", "Node.js", "Canvas", "Socket.IO", "SSE", "Jetpack Compose", "Flutter", "Android", "Pleos Connect SDK", "Tkinter", "Streamlit", "Spring Boot", "Vue 3", "Node-RED"] },
       { name: "AI · 데이터 분석", color: "#e6a4f4", tags: ["PyTorch", "EfficientNetV2", "MambaVision", "scikit-learn", "pandas", "BeautifulSoup"] },
       { name: "그래픽스 · 시스템", color: "#ffb37a", tags: ["DirectX 11", "Direct3D 11", "WinAPI", "GDI", "FMOD"] },
-      { name: "DB · 통신", color: "#f3d96b", tags: ["SQLite", "Room", "Firebase", "gRPC"] },
+      { name: "DB · 통신", color: "#f3d96b", tags: ["SQLite", "Room", "Firebase", "gRPC", "PostgreSQL", "MQTT"] },
     ],
 
     allTitle: "Projects",
     allLead: "GitHub에 올려 둔 프로젝트입니다. 분류를 누르면 그 종류만 볼 수 있습니다.",
     allLabel: "전체",
     privateLabel: "비공개",
-    groups: ["웹 · 온라인 게임", "AI · 데이터", "모바일 앱", "C++ · 그래픽스"],
+    groups: ["스마트팩토리", "웹 · 온라인 게임", "AI · 데이터", "모바일 앱", "C++ · 그래픽스"],
     all: [
+      // team을 적으면 이름 옆에 작은 표시가 붙습니다. 개인 프로젝트는 team을 빼거나 "" 로 둡니다.
+      { name: "ArgOS", team: "팀 프로젝트 · 5명", group: "스마트팩토리", when: "2026.11", desc: "현대자동차 울산공장을 가정한 환경안전 통합관제 시스템입니다. 화재, CO 가스, 전류와 온도 이상을 감지해 단계별로 경보하고 대응 이력을 남깁니다. 현대오토에버 과정 최종 프로젝트입니다.", tags: ["Spring Boot", "Java", "Vue 3", "PostgreSQL", "MQTT"], url: "https://github.com/easycd/ArgOS" },
+
       { name: "소개 페이지", group: "웹 · 온라인 게임", when: "2026.12", desc: "지금 보고 계신 페이지입니다. 흰 점 애니메이션을 캔버스로 직접 그렸습니다.", tags: ["HTML", "Canvas", "JavaScript"], url: "https://github.com/easycd/Introduction" },
       { name: "wodnjs.com 홈페이지", group: "웹 · 온라인 게임", when: "2026.11", desc: "오목, 할리갈리를 한 계정으로 쓰는 통합 로그인과 관리자 화면이 있는 홈페이지입니다.", tags: ["React", "Node.js", "SQLite"], url: "" },
       { name: "8인 온라인 할리갈리", group: "웹 · 온라인 게임", when: "2026.10", desc: "2명부터 8명까지 한 방에서 하는 할리갈리입니다. 판정은 서버가 합니다.", tags: ["JavaScript", "Node.js", "SSE"], url: "https://github.com/easycd/Halli_Galli" },

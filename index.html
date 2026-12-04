@@ -255,6 +255,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
 .work h3 { margin: 0 0 6px; font-family: var(--body); font-weight: 900; font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.25; letter-spacing: -.02em; }
 .work p { margin: 0; color: #b9b9bd; font-size: 15px; line-height: 1.6; }
 .work .when { color: var(--dim); }
+.work .team { display: inline-block; vertical-align: middle; margin-left: 12px; padding: 3px 8px; border: 1px solid var(--fg); color: var(--fg); font-weight: 400; font-size: 11px; letter-spacing: .06em; white-space: nowrap; }
 .work .go { justify-self: end; color: var(--fg); white-space: nowrap; }
 .work > div .go { color: var(--faint); }
 .work .tags span { font-size: 11px; padding: 2px 7px; }
@@ -426,7 +427,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
       ${pj.groups.map(g => `<button class="chip" type="button" aria-pressed="false" data-g="${e(g)}">${e(g)} <b>${p2(pj.all.filter(w => w.group === g).length)}</b></button>`).join('')}
     </div>
     ${kinds.length ? `<div class="legend mono rv">${kinds.map(k => `<span style="--tc:${/^#[0-9a-f]{3,8}$/i.test(k.color) ? k.color : '#8f8f94'}"><i></i>${e(k.name)}</span>`).join('')}</div>` : ''}
-    <ol class="works" id="works-list">${pj.all.map((w, k) => { const inner = `<span class="mono n">${p2(k + 1)}</span><div><h3>${e(w.name)}</h3><p>${e(w.desc)}</p></div><div class="tags mono">${w.tags.map(tag).join('')}</div><span class="mono when">${e(w.when)}</span><span class="mono go">${w.url ? 'GitHub ↗' : e(pj.privateLabel)}</span>`;
+    <ol class="works" id="works-list">${pj.all.map((w, k) => { const inner = `<span class="mono n">${p2(k + 1)}</span><div><h3>${e(w.name)}${w.team ? `<span class="team mono">${e(w.team)}</span>` : ''}</h3><p>${e(w.desc)}</p></div><div class="tags mono">${w.tags.map(tag).join('')}</div><span class="mono when">${e(w.when)}</span><span class="mono go">${w.url ? 'GitHub ↗' : e(pj.privateLabel)}</span>`;
       return `<li class="work rv" data-g="${e(w.group)}">${w.url ? `<a href="${e(w.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ol>
   </section>
 
