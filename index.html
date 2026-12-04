@@ -205,6 +205,8 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   html { scroll-behavior: auto; }
   .mask > span, .rv { transition: none; transform: none; opacity: 1; }
 }
+/* Korean text wraps between words, never inside one */
+h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 </style>
 </head>
 <body>
