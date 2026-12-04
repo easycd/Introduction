@@ -13,7 +13,7 @@ window.CONTENT = {
   // 01 첫 화면
   hero: {
     eyebrow: "Kim Jae Won / IT Developer",
-    title: ["끊임없이,", "발전중인", "개발자입니다."],
+    title: ["끊임없이", "발전중인", "개발자입니다."],
     lead: ["개발자 김재원입니다. 새로운 기술을 공부하고,", "내것으로 만들기 위한 노력을 합니다."],
     // number는 숫자만 적습니다. 화면에서 0부터 올라갑니다.
     stats: [
@@ -37,6 +37,7 @@ window.CONTENT = {
       { label: "병역", value: "육군 만기 전역", note: "2018.04 ~ 2019.12" },
       { label: "거주지", value: "충남 천안, 경기도 용인", note: "" },
       { label: "희망 분야", value: "SW 개발, 스마트팩토리", note: "" },
+      { label: "전화번호", value: "010-4550-3614", note: "" },
       { label: "이메일", value: "cyc05037@naver.com", note: "", url: "mailto:cyc05037@naver.com" },
       { label: "GitHub", value: "github.com/easycd", note: "", url: "https://github.com/easycd" },
     ],
