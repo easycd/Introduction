@@ -56,6 +56,7 @@ a { color: inherit; }
 /* ---------- fixed chrome ---------- */
 .chrome { opacity: 0; transition: opacity .8s ease .3s; }
 .ready .chrome { opacity: 1; }
+.top::before { content: ""; position: absolute; inset: 0 0 -28px 0; z-index: -1; pointer-events: none; background: linear-gradient(#000 45%, rgba(0, 0, 0, 0)); }   /* page text fades out under the menu instead of running through it */
 .top { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
   padding: calc(18px + env(safe-area-inset-top, 0px)) var(--gutter-r) 18px var(--gutter);
   background: linear-gradient(#000 0%, rgba(0,0,0,.6) 60%, transparent); }
@@ -71,13 +72,16 @@ a { color: inherit; }
 @media (min-width: 900px) { .rail { display: flex; } }
 .rail .track { width: 1px; height: 180px; background: var(--line); position: relative; }
 .rail .fill { position: absolute; inset: 0; background: var(--fg); transform-origin: top; transform: scaleY(0); }
-.slate { position: fixed; z-index: 20; right: var(--gutter-r); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 16px; }
+.slate { position: fixed; z-index: 20; right: var(--gutter-r); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 16px; background: var(--bg); padding: 6px 10px; margin-right: -10px; }
 .slate b { color: var(--fg); font-weight: 600; }
 @media (max-width: 700px) { .slate { display: none; } }
 .bar-top { position: fixed; z-index: 21; top: 0; left: 0; right: 0; height: 2px; background: var(--fg); transform-origin: left; transform: scaleX(0); }
 
 /* ---------- chapters ---------- */
 main { position: relative; z-index: 2; }
+/* nothing of the page shows until the intro has finished */
+main, footer { visibility: hidden; }
+.ready main, .ready footer { visibility: visible; }
 .ch { position: relative; padding: 18vh var(--gutter-r) 18vh var(--gutter); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
 .eyebrow { display: flex; gap: 14px; align-items: center; margin-bottom: 28px; }
 .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--dim); }
@@ -89,8 +93,8 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 
 /* reveal primitives */
 .mask { display: block; overflow: hidden; padding-bottom: .06em; }
-.mask > span { display: block; transform: translateY(108%); transition: transform 1s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
-.in .mask > span, .mask.in > span { transform: none; }
+.mask > span { display: block; transform: translateY(130%); visibility: hidden; transition: transform 1s cubic-bezier(.2,.8,.2,1), visibility 0s; transition-delay: calc(var(--i, 0) * 90ms); }   /* hidden too: tall Korean glyphs used to peek over the mask edge */
+.in .mask > span, .mask.in > span { transform: none; visibility: visible; }
 .rv { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 80ms); }
 .rv.in, .in .rv { opacity: 1; transform: none; }
 
@@ -205,7 +209,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mask > span, .rv { transition: none; transform: none; opacity: 1; }
+  .mask > span, .rv { transition: none; transform: none; opacity: 1; visibility: visible; }
 }
 
 /* about me cards under the profile */
@@ -306,12 +310,18 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   <button type="button" id="replay">인트로 다시 보기</button>
 </footer>
 
-<script src="content.js?v=1"></script>
+<!-- content.js is fetched fresh every visit, so edits show up without a hard refresh -->
+<script>document.write('<script src="content.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
 // Builds the page text from content.js. Edit the words there, not here.
 (() => {
   const C = window.CONTENT;
-  if (!C) { document.getElementById('main').innerHTML = '<p style="padding:40vh 24px 0;text-align:center">content.js에 오타가 있어 글자를 불러오지 못했습니다. 따옴표, 쉼표, 괄호를 확인해 주세요.</p>'; return; }
+  if (!C) {   // content.js did not parse: say so on top of everything instead of leaving a blank page
+    const w = document.createElement('p'); w.setAttribute('role', 'alert');
+    w.style.cssText = 'position:fixed;inset:0;z-index:60;margin:0;display:grid;place-items:center;padding:24px;text-align:center;background:#000;color:#f2f2f0';
+    w.textContent = 'content.js에 오타가 있어 글자를 불러오지 못했습니다. 따옴표, 쉼표, 괄호를 확인해 주세요.';
+    document.body.appendChild(w); return;
+  }
   const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const br = v => [].concat(v).map(e).join('<br>');   // a list of strings becomes separate lines
   const p2 = n => String(n).padStart(2, '0');
@@ -530,7 +540,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
         const x = p.sx * c + p.sz * s, z = -p.sx * s + p.sz * c, y = p.sy;
         const y2 = y * 0.94 - z * 0.34, z2 = y * 0.34 + z * 0.94;
         out[0] = x * R + (wide ? HW * 0.46 : 0); out[1] = y2 * R + (wide ? HH * 0.06 : HH * 0.52); out[2] = z2 * R;
-        out[3] = (0.25 + 0.6 * (z2 + 1) / 2) * (0.6 + 0.4 * p.tw);
+        out[3] = (0.25 + 0.6 * (z2 + 1) / 2) * (0.6 + 0.4 * p.tw) * (wide ? 1 : 0.45);   // on phones it sits behind the title, so keep it faint
         break;
       }
       case 1: {   // profile: one wide ring around the page
