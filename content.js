@@ -234,7 +234,6 @@ window.CONTENT = {
       { when: "2026.07 ~ 2026.12 · Training", title: "현대오토에버 모빌리티SW스쿨", text: "스마트팩토리, 머신비전, 디지털 트윈까지 12개 과정", todo: false },
       { when: "2023.01 ~ 2024.01 · Training", title: "어소트락 아카데미", text: "C++와 DirectX 11로 2D, 3D 게임 프로그래밍", todo: false },
       { when: "2017.03 ~ 2023.01 · Education", title: "나사렛대학교", text: "", todo: false },
-      { when: "연도 · Certificate", title: "자격증 이름 (예: 정보처리기사)", text: "취득일, 발급 기관", todo: true },
     ],
   },
 
