@@ -121,10 +121,13 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .subjects li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: clamp(1rem, 1.5vw, 1.15rem); font-weight: 500; word-break: keep-all; }
 .subjects li.rv { transition-delay: calc(var(--i, 0) * 45ms); }
 
-/* marquee that tracks scroll */
+/* marquee that keeps flowing to the left */
 .marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; background: var(--panel); position: relative; z-index: 2; }
-.marquee div { display: flex; gap: 48px; white-space: nowrap; will-change: transform; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1; text-transform: uppercase; }
+.marquee div { display: flex; width: max-content; white-space: nowrap; will-change: transform; animation: mq var(--mq, 40s) linear infinite; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1; text-transform: uppercase; }
+.marquee span { padding-right: 48px; }
 .marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--dim); }
+@keyframes mq { to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .marquee div { animation: none; } }
 
 /* 02 principles: sticky title, list lights up as it passes */
 .split { display: grid; gap: 48px; }
@@ -246,19 +249,23 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
 // Builds the page text from content.js. Edit the words there, not here.
 (() => {
   const C = window.CONTENT;
+  if (!C) { document.getElementById('main').innerHTML = '<p style="padding:40vh 24px 0;text-align:center">content.js에 오타가 있어 글자를 불러오지 못했습니다. 따옴표, 쉼표, 괄호를 확인해 주세요.</p>'; return; }
   const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const br = v => [].concat(v).map(e).join('<br>');   // a list of strings becomes separate lines
   const p2 = n => String(n).padStart(2, '0');
   const i = n => n ? ` style="--i:${n}"` : '';
   const mask = (lines, from = 0) => lines.map((l, k) => `<span class="mask"${i(from + k)}><span>${e(l)}</span></span>`).join('');
   const btns = links => links.map((l, k) => `<a class="btn${k ? ' ghost' : ''}" href="${e(l.url)}">${e(l.text)}</a>`).join('');
   const { hero: h, profile: pr, training: tr, principles: pc, projects: pj, stack: st, log: lg, contact: ct } = C;
-  const mq = []; while (C.marquee.length && mq.length < 10) mq.push(...C.marquee);
+  // two identical halves, so sliding by half the width loops without a seam
+  const half = []; while (C.marquee.length && (half.length < 12 || half.length % 2)) half.push(...C.marquee);
+  const mq = half.concat(half);
 
   document.getElementById('main').innerHTML = `
   <section class="ch" id="hero" data-form="0" data-name="01 — HELLO">
     <div class="eyebrow mono rv">${e(h.eyebrow)}</div>
     <h1>${mask(h.title)}</h1>
-    <p class="lead rv" style="--i:3">${e(h.lead)}</p>
+    <p class="lead rv" style="--i:3">${br(h.lead)}</p>
     <div class="stats">${h.stats.map((s, k) => `<div class="stat rv"${i(4 + k)}><b data-count="${+s.number || 0}">00</b><span class="mono">${e(s.label)}</span></div>`).join('')}</div>
     <div class="cue mono" aria-hidden="true">Scroll<i></i></div>
   </section>
@@ -294,7 +301,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
       <div class="pin">
         <div class="eyebrow mono rv">${e(pc.eyebrow)}</div>
         <h2 class="ko">${mask(pc.title)}</h2>
-        <p class="lead rv" style="--i:2">${e(pc.lead)}</p>
+        <p class="lead rv" style="--i:2">${br(pc.lead)}</p>
       </div>
       <ol class="rules">${pc.rules.map((r, k) => `<li class="rule"><span class="mono">${p2(k + 1)}</span><h3>${e(r.title)}</h3><p>${e(r.text)}</p></li>`).join('')}</ol>
     </div>
@@ -325,7 +332,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   <section class="ch" id="stack" data-form="5" data-name="06 — STACK">
     <div class="eyebrow mono rv">${e(st.eyebrow)}</div>
     <h2>${mask(st.title)}</h2>
-    <p class="lead rv" style="--i:1">${e(st.lead)}</p>
+    <p class="lead rv" style="--i:1">${br(st.lead)}</p>
     <div class="groups">${st.groups.map((g, k) => `<div class="group rv"${i(k)}><h3 class="mono">${e(g.name)}</h3><ul>${g.items.map(t => `<li><b>${e(t.name)}</b><span class="mono">${e(t.used)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
@@ -341,7 +348,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   <section class="ch" id="contact" data-form="7" data-name="08 — CONTACT">
     <div class="eyebrow mono rv">${e(ct.eyebrow)}</div>
     <h1>${mask(ct.title)}</h1>
-    <p class="lead rv" style="--i:2">${e(ct.lead)}</p>
+    <p class="lead rv" style="--i:2">${br(ct.lead)}</p>
     <div class="links rv" style="--i:3">
       ${btns(ct.links)}
       ${ct.email ? `<a class="btn ghost" href="mailto:${e(ct.email)}">${e(ct.email)}</a>` : '<span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>'}
@@ -570,6 +577,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   let anchors = [], pinned = false;
 
   function layout() {
+    $('mq1').style.setProperty('--mq', Math.max(10, $('mq1').scrollWidth / 2 / 90) + 's');   // same speed whatever the text length
     pinned = getComputedStyle(projects.querySelector('.h-wrap')).position === 'sticky';
     if (pinned) {
       projects.style.height = '';
@@ -607,8 +615,6 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
       navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === cur.el.id ? 'true' : 'false'));
     }
 
-    // marquee drifts with scroll
-    $('mq1').style.transform = `translate3d(${-(y * 0.35) % 2000}px,0,0)`;
 
     // principles: the row nearest the reading line lights up
     let best = null, bd = 1e9;
