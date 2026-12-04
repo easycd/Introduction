@@ -138,6 +138,71 @@ window.CONTENT = {
         links: [],
         note: "아직 공개하지 않았습니다",
       },
+      {
+        status: "공모전 · 2026.11", live: false,
+        name: "다음에 가게",
+        why: "운전하다가 괜찮아 보이는 가게를 지나쳐도 적어 둘 방법이 없습니다. 말 한마디로 저장하고, 다음에 그 근처를 지날 때 차가 알려 주면 좋겠다고 생각했습니다.",
+        what: "\"방금 지난 카페 저장해줘\"라고 말하면 버튼을 누른 순간의 위치와 진행 방향으로 지나친 가게를 찾아 되묻고 저장합니다. 현대자동차그룹 차량용 앱 공모전에 Pleos Connect SDK로 만들어 냈습니다.",
+        tags: ["Kotlin", "Android", "Pleos Connect SDK"],
+        links: [
+          { text: "저장소", url: "https://github.com/easycd/Hyundai_Pleos_App_Competition" },
+        ],
+        note: "",
+      },
+      {
+        status: "완료 · 2026.09", live: false,
+        name: "헤드램프 불량 분류",
+        why: "헤드램프 반사판 불량을 사람이 눈으로 가려내는 일을 사진 한 장으로 대신할 수 있는지 확인해 보고 싶었습니다.",
+        what: "사진을 정상, 미증착, 찍힘, 오염 네 가지로 분류합니다. EfficientNetV2-S와 ResNet18 두 모델을 학습시켜 비교했고, Streamlit으로 검사 화면을 만들었습니다. 새로 찍은 사진에서 틀린 사례도 기록해 두었습니다.",
+        tags: ["Python", "PyTorch", "EfficientNetV2", "ResNet18", "Streamlit"],
+        links: [
+          { text: "저장소", url: "https://github.com/easycd/Headlamp-defect-classification" },
+        ],
+        note: "",
+      },
+      {
+        status: "완료 · 2024.01", live: false,
+        name: "Space Simulator",
+        why: "게임 엔진을 가져다 쓰지 않고, 3D 모델이 화면에 나오기까지의 과정을 처음부터 직접 만들어 보고 싶었습니다.",
+        what: "C++와 DirectX 11로 만든 태양계 3D 데모와 자체 엔진입니다. FBX 모델을 엔진 리소스로 바꾸고, 씬에 배치하고, 카메라와 재질을 거쳐 그리는 흐름을 전부 구현했습니다. 행성 자전과 우주선 조작이 됩니다.",
+        tags: ["C++", "DirectX 11", "HLSL", "FBX"],
+        links: [
+          { text: "저장소", url: "https://github.com/easycd/Space_Simulator" },
+        ],
+        note: "",
+      },
+    ],
+
+    // 아래는 전체 프로젝트 목록입니다. 한 줄이 프로젝트 하나입니다.
+    // group은 위 groups 중 하나와 글자가 똑같아야 분류 버튼에 걸립니다.
+    // url을 "" 로 두면 "비공개"로 표시됩니다.
+    allTitle: "전체 프로젝트",
+    allLead: "GitHub에 올려 둔 프로젝트 전부입니다. 분류를 누르면 그 종류만 볼 수 있습니다.",
+    allLabel: "전체",
+    privateLabel: "비공개",
+    groups: ["웹 · 온라인 게임", "AI · 데이터", "모바일 앱", "C++ · 그래픽스"],
+    all: [
+      { name: "소개 페이지", group: "웹 · 온라인 게임", when: "2026.12", desc: "지금 보고 계신 페이지입니다. 흰 점 애니메이션을 캔버스로 직접 그렸습니다.", tags: ["HTML", "Canvas", "JavaScript"], url: "https://github.com/easycd/Introduction" },
+      { name: "wodnjs.com 홈페이지", group: "웹 · 온라인 게임", when: "2026.11", desc: "오목, 할리갈리를 한 계정으로 쓰는 통합 로그인과 관리자 화면이 있는 홈페이지입니다.", tags: ["React", "Node.js", "SQLite"], url: "" },
+      { name: "8인 온라인 할리갈리", group: "웹 · 온라인 게임", when: "2026.10", desc: "2명부터 8명까지 한 방에서 하는 할리갈리입니다. 종 판정은 서버가 합니다.", tags: ["JavaScript", "Node.js", "SSE"], url: "https://github.com/easycd/Halli_Galli" },
+      { name: "데바데2D", group: "웹 · 온라인 게임", when: "2026.10", desc: "1대4 추격전 규칙을 2D 브라우저 온라인 게임으로 옮긴 프로토타입입니다.", tags: ["JavaScript", "Node.js", "Canvas"], url: "https://github.com/easycd/Dead_by_Daylight_2D" },
+      { name: "실시간 온라인 오목", group: "웹 · 온라인 게임", when: "2026.10", desc: "1대1과 2대2로 두는 오목입니다. 렌주룰 금수를 판정합니다.", tags: ["React", "TypeScript", "Socket.IO"], url: "https://github.com/easycd/Concave_Game" },
+
+      { name: "나스닥 AI 자동매매", group: "AI · 데이터", when: "2026.10 ~", desc: "규칙이 낸 매매 신호를 뉴스, VIX, LLM 판단으로 한 번 더 걸러 주문합니다.", tags: ["C++23", "Python", "gRPC"], url: "" },
+      { name: "비트코인 AI 자동매매", group: "AI · 데이터", when: "2026.10", desc: "비트코인을 AI 판단으로 자동 매매하는 프로그램입니다.", tags: ["Python"], url: "" },
+      { name: "헤드램프 불량 분류", group: "AI · 데이터", when: "2026.09", desc: "헤드램프 반사판 사진을 정상, 미증착, 찍힘, 오염으로 분류합니다.", tags: ["PyTorch", "EfficientNetV2", "Streamlit"], url: "https://github.com/easycd/Headlamp-defect-classification" },
+      { name: "마우스패드 손 이탈 분류", group: "AI · 데이터", when: "2026.09", desc: "손이 마우스패드를 벗어났는지 사진으로 판정합니다. MambaVision-T 모델을 썼습니다.", tags: ["PyTorch", "MambaVision"], url: "https://github.com/easycd/ImageClassification_MambaVision-T" },
+      { name: "사출 성형 데이터 분석", group: "AI · 데이터", when: "2026.09", desc: "사출 공정 CSV를 불러와 데이터를 점검하고 그래프로 본 뒤 불량 여부를 예측합니다.", tags: ["Python", "scikit-learn", "Tkinter"], url: "https://github.com/easycd/Injection-Molding_DataAnalysis" },
+      { name: "식품 영양성분 조회", group: "AI · 데이터", when: "2026.09", desc: "식품 이름으로 칼로리와 영양성분을 찾아 CSV로 저장합니다.", tags: ["Python", "BeautifulSoup", "pandas"], url: "https://github.com/easycd/Food-Information-Search" },
+
+      { name: "냠냠지도", group: "모바일 앱", when: "2026.11 ~", desc: "다녀온 맛집을 지역별로 저장하고 지도로 보고 카카오톡으로 공유하는 앱입니다.", tags: ["Kotlin", "Jetpack Compose", "Room"], url: "https://github.com/easycd/YumYumMap" },
+      { name: "다음에 가게", group: "모바일 앱", when: "2026.10 ~ 11", desc: "운전 중 지나친 가게를 말로 저장하는 차량용 앱입니다. 현대자동차그룹 공모전 출품작입니다.", tags: ["Kotlin", "Pleos Connect SDK"], url: "https://github.com/easycd/Hyundai_Pleos_App_Competition" },
+      { name: "CarDiary", group: "모바일 앱", when: "2026.09 ~ 11", desc: "자동차 관리 기록을 남기는 다이어리 앱입니다.", tags: ["Dart", "Flutter"], url: "" },
+      { name: "PC방 좌석 현황 앱", group: "모바일 앱", when: "2022.09 ~ 12", desc: "PC방 60개 좌석의 사용 여부를 실시간으로 보여 주는 앱입니다. 대학교 졸업작품입니다.", tags: ["Java", "Android", "Firebase"], url: "https://github.com/easycd/PCroom-seat-monitor" },
+
+      { name: "Space Simulator", group: "C++ · 그래픽스", when: "2023.12 ~ 2024.01", desc: "DirectX 11로 만든 태양계 3D 데모와 자체 게임 엔진입니다.", tags: ["C++", "DirectX 11", "HLSL"], url: "https://github.com/easycd/Space_Simulator" },
+      { name: "Hollow Knight 2D 모작", group: "C++ · 그래픽스", when: "2023.07 ~ 10", desc: "플레이어 동작과 보스 두 마리의 패턴을 직접 만든 엔진 위에 구현했습니다.", tags: ["C++20", "Direct3D 11", "FMOD"], url: "https://github.com/easycd/HollowKnight_Direct2D" },
+      { name: "메이플스토리 모작", group: "C++ · 그래픽스", when: "2023.03 ~ 04", desc: "Windows API만으로 캐릭터 조작, 스킬, 몬스터와 보스 전투를 구현한 2D 게임입니다.", tags: ["C++", "WinAPI", "GDI"], url: "https://github.com/easycd/WinAPI_MapleStory" },
     ],
   },
 

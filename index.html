@@ -207,6 +207,34 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   html { scroll-behavior: auto; }
   .mask > span, .rv { transition: none; transform: none; opacity: 1; }
 }
+
+/* full project index */
+.works-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.chip { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--dim); background: var(--bg); border: 1px solid var(--line); min-height: 44px; padding: 0 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: color .2s, border-color .2s, background .2s; }
+.chip b { font-weight: 400; color: var(--faint); }
+.chip:hover { color: var(--fg); border-color: var(--dim); }
+.chip[aria-pressed="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.chip[aria-pressed="true"] b { color: var(--bg); }
+.works { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); background: var(--panel); }
+.work { border-bottom: 1px solid var(--line); }
+.work[hidden] { display: none; }
+.work > a, .work > div { display: grid; grid-template-columns: 3em minmax(0, 1.5fr) minmax(0, 1fr) 9.5em 5.5em; gap: 20px; align-items: center; padding: 20px 14px; color: inherit; text-decoration: none; transition: background .2s, padding .25s; }
+.work > a:hover, .work > a:focus-visible { background: rgba(242, 242, 240, .06); padding-left: 24px; }
+.work .n { color: var(--faint); }
+.work h3 { margin: 0 0 6px; font-family: var(--body); font-weight: 900; font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.25; letter-spacing: -.02em; }
+.work p { margin: 0; color: #b9b9bd; font-size: 15px; line-height: 1.6; }
+.work .when { color: var(--dim); }
+.work .go { justify-self: end; color: var(--fg); white-space: nowrap; }
+.work > div .go { color: var(--faint); }
+.work .tags span { font-size: 11px; padding: 2px 7px; }
+@media (max-width: 900px) {
+  .work > a, .work > div { grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 8px 12px; padding: 18px 10px; align-items: start; }
+  .work .tags { grid-column: 2 / -1; grid-row: 2; }
+  .work .when { grid-column: 2; grid-row: 3; }
+  .work .go { grid-column: 3; grid-row: 1; }
+  .work > a:hover { padding-left: 10px; }
+}
 /* Korean text wraps between words, never inside one */
 h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 </style>
@@ -333,6 +361,22 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     </div>
   </section>
 
+  <section class="ch" id="works" data-form="4" data-name="05 — PROJECTS">
+    <div class="works-head">
+      <div>
+        <div class="eyebrow mono rv">05 / All ${p2(pj.all.length)}</div>
+        <h2 class="ko">${mask([pj.allTitle])}</h2>
+      </div>
+      <p class="lead rv" style="--i:1;margin:0">${br(pj.allLead)}</p>
+    </div>
+    <div class="filters rv" id="filters" role="group" aria-label="프로젝트 분류">
+      <button class="chip" type="button" aria-pressed="true" data-g="">${e(pj.allLabel)} <b>${p2(pj.all.length)}</b></button>
+      ${pj.groups.map(g => `<button class="chip" type="button" aria-pressed="false" data-g="${e(g)}">${e(g)} <b>${p2(pj.all.filter(w => w.group === g).length)}</b></button>`).join('')}
+    </div>
+    <ol class="works" id="works-list">${pj.all.map((w, k) => { const inner = `<span class="mono n">${p2(k + 1)}</span><div><h3>${e(w.name)}</h3><p>${e(w.desc)}</p></div><div class="tags mono">${w.tags.map(t => `<span>${e(t)}</span>`).join('')}</div><span class="mono when">${e(w.when)}</span><span class="mono go">${w.url ? 'GitHub ↗' : e(pj.privateLabel)}</span>`;
+      return `<li class="work rv" data-g="${e(w.group)}">${w.url ? `<a href="${e(w.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ol>
+  </section>
+
   <section class="ch" id="stack" data-form="5" data-name="06 — STACK">
     <div class="eyebrow mono rv">${e(st.eyebrow)}</div>
     <h2>${mask(st.title)}</h2>
@@ -359,6 +403,16 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     </div>
   </section>`;
   document.getElementById('footText').textContent = C.footer;
+
+  // project index: category buttons
+  const chips = [...document.querySelectorAll('#filters .chip')], works = [...document.querySelectorAll('#works-list .work')];
+  chips.forEach(c => c.addEventListener('click', () => {
+    chips.forEach(x => x.setAttribute('aria-pressed', x === c));
+    works.forEach(w => { w.hidden = !!c.dataset.g && w.dataset.g !== c.dataset.g; if (!w.hidden) w.classList.add('in'); });
+    const y = scrollY; dispatchEvent(new Event('resize'));   // section height changed, re-measure the scroll anchors
+    scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y));   // keep the list where it was
+  }));
+
 })();
 </script>
 
@@ -616,7 +670,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     $('slatePct').textContent = pad(Math.round(prog * 100), 3) + '%';
     if (cur.el.dataset.name !== lastSlate) {
       lastSlate = cur.el.dataset.name; $('slateName').textContent = lastSlate;
-      navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === cur.el.id ? 'true' : 'false'));
+      navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === (cur.el.id === 'works' ? 'projects' : cur.el.id) ? 'true' : 'false'));
     }
 
 
