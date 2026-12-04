@@ -208,6 +208,18 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   .mask > span, .rv { transition: none; transform: none; opacity: 1; }
 }
 
+/* about me cards under the profile */
+.about { margin-top: clamp(64px, 10vh, 120px); }
+.about > h3 { margin: 0 0 24px; font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.acard { border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 28px 26px 30px; transition: border-color .25s; }
+.acard:hover { border-color: var(--dim); }
+.acard .n { color: var(--faint); }
+.acard h4 { margin: 14px 0 18px; font-weight: 900; font-size: 1.35rem; letter-spacing: -.02em; }
+.acard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.acard li { position: relative; padding-left: 18px; color: #c4c4c8; font-size: 15px; line-height: 1.7; }
+.acard li::before { content: ""; position: absolute; left: 0; top: .72em; width: 6px; height: 1px; background: var(--dim); }
+
 /* full project index */
 .works-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
@@ -311,6 +323,10 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
       </div>
       <dl class="facts">${pr.facts.map((f, k) => `<div class="fact rv"${i(k)}><dt class="mono">${e(f.label)}</dt><dd>${f.url ? `<a href="${e(f.url)}">${e(f.value)}</a>` : e(f.value)}${f.note ? `<small class="mono">${e(f.note)}</small>` : ''}</dd></div>`).join('')}</dl>
     </div>
+    ${C.about && C.about.cards.length ? `<div class="about">
+      <h3 class="rv">${e(C.about.title)}</h3>
+      <div class="about-grid">${C.about.cards.map((c, k) => `<article class="acard rv"${i(k + 1)}><span class="mono n">${p2(k + 1)}</span><h4>${e(c.title)}</h4><ul>${c.items.map(t => `<li>${e(t)}</li>`).join('')}</ul></article>`).join('')}</div>
+    </div>` : ''}
   </section>
 
   <section class="ch" id="training" data-form="2" data-name="03 — TRAINING">
