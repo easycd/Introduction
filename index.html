@@ -143,7 +143,7 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .rule .mono { padding-top: .9em; }
 
 /* 03 projects: pinned, moves sideways while you scroll down */
-#projects { padding: 0; display: block; min-height: 0; }
+#featured { padding: 0; display: block; min-height: 0; }
 .h-wrap { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 .h-head { padding: calc(92px + env(safe-area-inset-top, 0px)) var(--gutter-r) 0 var(--gutter); display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
 .h-head h2 { font-size: clamp(1.8rem, 4.4vw, 3.4rem); }
@@ -168,7 +168,7 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .btn.ghost { border-color: var(--faint); color: #c9c9cc; }
 .btn.ghost:hover { background: var(--bg); color: var(--fg); border-color: var(--dim); }
 @media (max-width: 760px), (max-height: 640px) {   /* small screens: plain vertical stack, no pin */
-  #projects { height: auto !important; }
+  #featured { height: auto !important; }
   .h-wrap { position: static; height: auto; overflow: visible; }
   .h-track { display: grid; gap: 20px; padding: 28px var(--gutter-r) 12vh var(--gutter); transform: none !important; }
   .card { margin-right: 0; }
@@ -339,7 +339,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     </div>
   </section>
 
-  <section class="ch" id="projects" data-form="4" data-name="05 — PROJECTS">
+  ${pj.cards && pj.cards.length ? `<section class="ch" id="featured" data-form="4" data-name="05 — PROJECTS">
     <div class="h-wrap">
       <div class="h-head">
         <div>
@@ -359,13 +359,13 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
           <div class="links">${c.links.length ? btns(c.links) : `<span class="mono">${e(c.note)}</span>`}</div>
         </article>`).join('')}</div>
     </div>
-  </section>
+  </section>` : ''}
 
-  <section class="ch" id="works" data-form="4" data-name="05 — PROJECTS">
+  <section class="ch" id="projects" data-form="4" data-name="05 — PROJECTS">
     <div class="works-head">
       <div>
-        <div class="eyebrow mono rv">05 / All ${p2(pj.all.length)}</div>
-        <h2 class="ko">${mask([pj.allTitle])}</h2>
+        <div class="eyebrow mono rv">05 / Projects ${p2(pj.all.length)}</div>
+        <h2>${mask([pj.allTitle])}</h2>
       </div>
       <p class="lead rv" style="--i:1;margin:0">${br(pj.allLead)}</p>
     </div>
@@ -629,20 +629,20 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 
   // ---- scroll wiring -------------------------------------------------------
   const sections = [...document.querySelectorAll('.ch')];
-  const projects = $('projects'), hTrack = $('hTrack');
+  const projects = $('featured'), hTrack = $('hTrack');   // optional: only there when content.js has cards
   const rules = [...document.querySelectorAll('.rule')];
   const navLinks = [...document.querySelectorAll('.nav a')];
   let anchors = [], pinned = false;
 
   function layout() {
     $('mq1').style.setProperty('--mq', Math.max(10, $('mq1').scrollWidth / 2 / 90) + 's');   // same speed whatever the text length
-    pinned = getComputedStyle(projects.querySelector('.h-wrap')).position === 'sticky';
+    pinned = !!projects && getComputedStyle(projects.querySelector('.h-wrap')).position === 'sticky';
     if (pinned) {
       projects.style.height = '';
       const travel = Math.max(0, hTrack.scrollWidth - innerWidth);
       projects.style.height = (innerHeight + travel) + 'px';
       projects.dataset.travel = travel;
-    } else { projects.style.height = ''; hTrack.style.transform = ''; }
+    } else if (projects) { projects.style.height = ''; hTrack.style.transform = ''; }
     const vh = innerHeight;
     anchors = sections.map(s => {
       const top = s.offsetTop, bot = top + s.offsetHeight, mid = (top + bot) / 2;
@@ -670,7 +670,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     $('slatePct').textContent = pad(Math.round(prog * 100), 3) + '%';
     if (cur.el.dataset.name !== lastSlate) {
       lastSlate = cur.el.dataset.name; $('slateName').textContent = lastSlate;
-      navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === (cur.el.id === 'works' ? 'projects' : cur.el.id) ? 'true' : 'false'));
+      navLinks.forEach(a => a.setAttribute('aria-current', a.dataset.go === (cur.el.id === 'featured' ? 'projects' : cur.el.id) ? 'true' : 'false'));
     }
 
 
@@ -710,7 +710,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 
   document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', ev => {
     ev.preventDefault(); const el = $(a.dataset.go);
-    scrollTo({ top: a.dataset.go === 'hero' ? 0 : el.offsetTop + (el.id === 'projects' ? 2 : -20), behavior: reduce ? 'auto' : 'smooth' });
+    scrollTo({ top: a.dataset.go === 'hero' ? 0 : el.offsetTop + (el.id === 'featured' ? 2 : -20), behavior: reduce ? 'auto' : 'smooth' });
   }));
   addEventListener('pointermove', ev => { pointerX = ev.clientX / innerWidth * 2 - 1; pointerY = -(ev.clientY / innerHeight * 2 - 1); }, { passive: true });
 

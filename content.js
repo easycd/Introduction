@@ -102,82 +102,14 @@ window.CONTENT = {
     title: ["Projects"],
     whyLabel: "만든 이유",
     whatLabel: "만든 것",
-    // live: true 면 초록 불, false 면 개발 중 표시입니다.
-    // links가 비어 있으면( [] ) note 글자가 대신 나옵니다.
-    cards: [
-      {
-        status: "Live · 2026.10", live: true,
-        name: "실시간 온라인 오목",
-        why: "친구들이랑 설치 없이 브라우저에서 오목을 두고 싶었습니다. 1대1도 하고 2대2도 하고요.",
-        what: "렌주룰 금수(삼삼, 사사, 장목)를 판정합니다. 2대2 팀전, 관전, 채팅, 무승부와 재대국 신청, 전적 랭킹이 있고, 연결이 끊겨도 20초 안에 돌아오면 이어서 둘 수 있습니다.",
-        tags: ["React", "TypeScript", "Node.js", "Socket.IO", "Docker"],
-        links: [
-          { text: "플레이", url: "https://wodnjs.com/omok/" },
-          { text: "저장소", url: "https://github.com/easycd/Concave_Game" },
-        ],
-        note: "",
-      },
-      {
-        status: "Live · 2026.10", live: true,
-        name: "8인 온라인 할리갈리",
-        why: "할리갈리는 누가 종을 먼저 쳤느냐로 승부가 갈립니다. 그걸 공정하게 가리는 게 제일 어려웠습니다.",
-        what: "카드와 종 판정은 전부 서버에서 합니다. 2명부터 8명까지 한 방에서 할 수 있고, 잘못 치면 벌칙을 받습니다. 혼자 시험해 볼 수 있는 봇이 있고, 연결이 끊겨도 30초 동안은 자리를 지켜 줍니다.",
-        tags: ["JavaScript", "Node.js", "SSE", "Liquid Glass UI"],
-        links: [
-          { text: "플레이", url: "https://wodnjs.com/haligali/" },
-          { text: "저장소", url: "https://github.com/easycd/Halli_Galli" },
-        ],
-        note: "",
-      },
-      {
-        status: "개발 중 · 2026.10", live: false,
-        name: "나스닥 AI 자동매매",
-        why: "AI한테 매매를 통째로 맡기는 건 위험하다고 생각했습니다. 그래서 살지 말지는 규칙이 정하고, AI는 말리는 역할만 합니다.",
-        what: "1분봉마다 전략 4개가 신호를 냅니다. 그 신호를 뉴스, VIX, Claude의 판단으로 한 번 더 걸러서 주문합니다. 손절 주문은 진입과 동시에 걸리고, 프로세스 9개가 일을 나눠 맡습니다.",
-        tags: ["C++23", "Python", "Svelte", "gRPC", "Claude"],
-        links: [],
-        note: "아직 공개하지 않았습니다",
-      },
-      {
-        status: "공모전 · 2026.11", live: false,
-        name: "다음에 가게",
-        why: "운전하다가 괜찮아 보이는 가게를 지나쳐도 적어 둘 방법이 없습니다. 말 한마디로 저장하고, 다음에 그 근처를 지날 때 차가 알려 주면 좋겠다고 생각했습니다.",
-        what: "\"방금 지난 카페 저장해줘\"라고 말하면 버튼을 누른 순간의 위치와 진행 방향으로 지나친 가게를 찾아 되묻고 저장합니다. 현대자동차그룹 차량용 앱 공모전에 Pleos Connect SDK로 만들어 냈습니다.",
-        tags: ["Kotlin", "Android", "Pleos Connect SDK"],
-        links: [
-          { text: "저장소", url: "https://github.com/easycd/Hyundai_Pleos_App_Competition" },
-        ],
-        note: "",
-      },
-      {
-        status: "완료 · 2026.09", live: false,
-        name: "헤드램프 불량 분류",
-        why: "헤드램프 반사판 불량을 사람이 눈으로 가려내는 일을 사진 한 장으로 대신할 수 있는지 확인해 보고 싶었습니다.",
-        what: "사진을 정상, 미증착, 찍힘, 오염 네 가지로 분류합니다. EfficientNetV2-S와 ResNet18 두 모델을 학습시켜 비교했고, Streamlit으로 검사 화면을 만들었습니다. 새로 찍은 사진에서 틀린 사례도 기록해 두었습니다.",
-        tags: ["Python", "PyTorch", "EfficientNetV2", "ResNet18", "Streamlit"],
-        links: [
-          { text: "저장소", url: "https://github.com/easycd/Headlamp-defect-classification" },
-        ],
-        note: "",
-      },
-      {
-        status: "완료 · 2024.01", live: false,
-        name: "Space Simulator",
-        why: "게임 엔진을 가져다 쓰지 않고, 3D 모델이 화면에 나오기까지의 과정을 처음부터 직접 만들어 보고 싶었습니다.",
-        what: "C++와 DirectX 11로 만든 태양계 3D 데모와 자체 엔진입니다. FBX 모델을 엔진 리소스로 바꾸고, 씬에 배치하고, 카메라와 재질을 거쳐 그리는 흐름을 전부 구현했습니다. 행성 자전과 우주선 조작이 됩니다.",
-        tags: ["C++", "DirectX 11", "HLSL", "FBX"],
-        links: [
-          { text: "저장소", url: "https://github.com/easycd/Space_Simulator" },
-        ],
-        note: "",
-      },
-    ],
+    // 가로로 넘어가는 큰 카드입니다. 지금은 비워 둬서 화면에 나오지 않습니다.
+    cards: [],
 
     // 아래는 전체 프로젝트 목록입니다. 한 줄이 프로젝트 하나입니다.
     // group은 위 groups 중 하나와 글자가 똑같아야 분류 버튼에 걸립니다.
     // url을 "" 로 두면 "비공개"로 표시됩니다.
-    allTitle: "전체 프로젝트",
-    allLead: "GitHub에 올려 둔 프로젝트 전부입니다. 분류를 누르면 그 종류만 볼 수 있습니다.",
+    allTitle: "Projects",
+    allLead: "GitHub에 올려 둔 프로젝트입니다. 분류를 누르면 그 종류만 볼 수 있습니다.",
     allLabel: "전체",
     privateLabel: "비공개",
     groups: ["웹 · 온라인 게임", "AI · 데이터", "모바일 앱", "C++ · 그래픽스"],
