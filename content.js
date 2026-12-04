@@ -149,6 +149,16 @@ window.CONTENT = {
     // 아래는 전체 프로젝트 목록입니다. 한 줄이 프로젝트 하나입니다.
     // group은 위 groups 중 하나와 글자가 똑같아야 분류 버튼에 걸립니다.
     // url을 "" 로 두면 "비공개"로 표시됩니다.
+    // 기술 태그 색입니다. 태그 이름을 해당 종류의 tags에 적으면 그 색으로 나옵니다.
+    // 어디에도 없는 태그는 회색으로 나옵니다. color는 #으로 시작하는 색 값입니다.
+    tagKinds: [
+      { name: "언어", color: "#7cc7ff", tags: ["HTML", "JavaScript", "TypeScript", "Python", "C++", "C++20", "C++23", "HLSL", "Kotlin", "Java", "Dart"] },
+      { name: "프레임워크 · 라이브러리", color: "#86e3a4", tags: ["React", "Node.js", "Canvas", "Socket.IO", "SSE", "Jetpack Compose", "Flutter", "Android", "Pleos Connect SDK", "Tkinter", "Streamlit"] },
+      { name: "AI · 데이터 분석", color: "#e6a4f4", tags: ["PyTorch", "EfficientNetV2", "MambaVision", "scikit-learn", "pandas", "BeautifulSoup"] },
+      { name: "그래픽스 · 시스템", color: "#ffb37a", tags: ["DirectX 11", "Direct3D 11", "WinAPI", "GDI", "FMOD"] },
+      { name: "DB · 통신", color: "#f3d96b", tags: ["SQLite", "Room", "Firebase", "gRPC"] },
+    ],
+
     allTitle: "Projects",
     allLead: "GitHub에 올려 둔 프로젝트입니다. 분류를 누르면 그 종류만 볼 수 있습니다.",
     allLabel: "전체",

@@ -254,6 +254,10 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
 .work .go { justify-self: end; color: var(--fg); white-space: nowrap; }
 .work > div .go { color: var(--faint); }
 .work .tags span { font-size: 11px; padding: 2px 7px; }
+.tags span[style] { color: var(--tc); border-color: color-mix(in srgb, var(--tc) 45%, transparent); background: color-mix(in srgb, var(--tc) 9%, transparent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 18px; color: var(--dim); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 8px; height: 8px; background: var(--tc); }
 @media (max-width: 900px) {
   .work > a, .work > div { grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 8px 12px; padding: 18px 10px; align-items: start; }
   .work .tags { grid-column: 2 / -1; grid-row: 2; }
@@ -313,6 +317,10 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   const p2 = n => String(n).padStart(2, '0');
   const i = n => n ? ` style="--i:${n}"` : '';
   const mask = (lines, from = 0) => lines.map((l, k) => `<span class="mask"${i(from + k)}><span>${e(l)}</span></span>`).join('');
+  // tech tags are tinted by kind (language, framework, ...), set in content.js
+  const kinds = (C.projects.tagKinds || []), tagColor = {};
+  kinds.forEach(k => k.tags.forEach(t => { if (/^#[0-9a-f]{3,8}$/i.test(k.color)) tagColor[t.toLowerCase()] = k.color; }));
+  const tag = t => { const c = tagColor[String(t).toLowerCase()]; return `<span${c ? ` style="--tc:${c}"` : ''}>${e(t)}</span>`; };
   const btns = links => links.map((l, k) => `<a class="btn${k ? ' ghost' : ''}" href="${e(l.url)}">${e(l.text)}</a>`).join('');
   const { hero: h, profile: pr, training: tr, principles: pc, projects: pj, stack: st, log: lg, contact: ct } = C;
   // two identical halves, so sliding by half the width loops without a seam
@@ -389,7 +397,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
             <div><dt class="mono">${e(pj.whyLabel)}</dt><dd>${e(c.why)}</dd></div>
             <div><dt class="mono">${e(pj.whatLabel)}</dt><dd>${e(c.what)}</dd></div>
           </dl>
-          <div class="tags mono">${c.tags.map(t => `<span>${e(t)}</span>`).join('')}</div>
+          <div class="tags mono">${c.tags.map(tag).join('')}</div>
           <div class="links">${c.links.length ? btns(c.links) : `<span class="mono">${e(c.note)}</span>`}</div>
         </article>`).join('')}</div>
     </div>
@@ -407,7 +415,8 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
       <button class="chip" type="button" aria-pressed="true" data-g="">${e(pj.allLabel)} <b>${p2(pj.all.length)}</b></button>
       ${pj.groups.map(g => `<button class="chip" type="button" aria-pressed="false" data-g="${e(g)}">${e(g)} <b>${p2(pj.all.filter(w => w.group === g).length)}</b></button>`).join('')}
     </div>
-    <ol class="works" id="works-list">${pj.all.map((w, k) => { const inner = `<span class="mono n">${p2(k + 1)}</span><div><h3>${e(w.name)}</h3><p>${e(w.desc)}</p></div><div class="tags mono">${w.tags.map(t => `<span>${e(t)}</span>`).join('')}</div><span class="mono when">${e(w.when)}</span><span class="mono go">${w.url ? 'GitHub ↗' : e(pj.privateLabel)}</span>`;
+    ${kinds.length ? `<div class="legend mono rv">${kinds.map(k => `<span style="--tc:${/^#[0-9a-f]{3,8}$/i.test(k.color) ? k.color : '#8f8f94'}"><i></i>${e(k.name)}</span>`).join('')}</div>` : ''}
+    <ol class="works" id="works-list">${pj.all.map((w, k) => { const inner = `<span class="mono n">${p2(k + 1)}</span><div><h3>${e(w.name)}</h3><p>${e(w.desc)}</p></div><div class="tags mono">${w.tags.map(tag).join('')}</div><span class="mono when">${e(w.when)}</span><span class="mono go">${w.url ? 'GitHub ↗' : e(pj.privateLabel)}</span>`;
       return `<li class="work rv" data-g="${e(w.group)}">${w.url ? `<a href="${e(w.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ol>
   </section>
 
