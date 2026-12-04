@@ -233,197 +233,123 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
   <div class="slate mono" aria-hidden="true"><span id="slateName">01 — HELLO</span><b id="slatePct">000%</b></div>
 </div>
 
-<main>
-  <!-- 01 -->
+<main id="main"></main>
+
+
+<footer class="mono">
+  <span id="footText"></span>
+  <button type="button" id="replay">인트로 다시 보기</button>
+</footer>
+
+<script src="content.js?v=1"></script>
+<script>
+// Builds the page text from content.js. Edit the words there, not here.
+(() => {
+  const C = window.CONTENT;
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const p2 = n => String(n).padStart(2, '0');
+  const i = n => n ? ` style="--i:${n}"` : '';
+  const mask = (lines, from = 0) => lines.map((l, k) => `<span class="mask"${i(from + k)}><span>${e(l)}</span></span>`).join('');
+  const btns = links => links.map((l, k) => `<a class="btn${k ? ' ghost' : ''}" href="${e(l.url)}">${e(l.text)}</a>`).join('');
+  const { hero: h, profile: pr, training: tr, principles: pc, projects: pj, stack: st, log: lg, contact: ct } = C;
+  const mq = []; while (C.marquee.length && mq.length < 10) mq.push(...C.marquee);
+
+  document.getElementById('main').innerHTML = `
   <section class="ch" id="hero" data-form="0" data-name="01 — HELLO">
-    <div class="eyebrow mono rv">Jaewon / IT Developer / wodnjs.com</div>
-    <h1>
-      <span class="mask"><span>Shipped,</span></span>
-      <span class="mask" style="--i:1"><span>Still Running.</span></span>
-    </h1>
-    <p class="lead rv" style="--i:3">김재원입니다. 서비스를 만들면 집에 있는 서버에 올려서 실제로 굴립니다. 기획부터 운영까지 혼자 합니다.</p>
-    <div class="stats">
-      <div class="stat rv" style="--i:4"><b data-count="3">00</b><span class="mono">만든 서비스</span></div>
-      <div class="stat rv" style="--i:5"><b data-count="8">00</b><span class="mono">명까지 한 방에서 (할리갈리)</span></div>
-      <div class="stat rv" style="--i:6"><b data-count="9">00</b><span class="mono">개 프로세스 (자동매매)</span></div>
-    </div>
+    <div class="eyebrow mono rv">${e(h.eyebrow)}</div>
+    <h1>${mask(h.title)}</h1>
+    <p class="lead rv" style="--i:3">${e(h.lead)}</p>
+    <div class="stats">${h.stats.map((s, k) => `<div class="stat rv"${i(4 + k)}><b data-count="${+s.number || 0}">00</b><span class="mono">${e(s.label)}</span></div>`).join('')}</div>
     <div class="cue mono" aria-hidden="true">Scroll<i></i></div>
   </section>
 
-  <!-- 02 -->
   <section class="ch" id="profile" data-form="1" data-name="02 — PROFILE">
     <div class="split">
       <div class="pin">
-        <div class="eyebrow mono rv">02 / Profile</div>
-        <h2 class="ko"><span class="mask"><span>김재원</span></span></h2>
-        <p class="mono rv" style="--i:1;margin:18px 0 0">Kim Jaewon</p>
+        <div class="eyebrow mono rv">${e(pr.eyebrow)}</div>
+        <h2 class="ko">${mask(pr.title)}</h2>
+        <p class="mono rv" style="--i:1;margin:18px 0 0">${e(pr.sub)}</p>
       </div>
-      <dl class="facts">
-        <div class="fact rv"><dt class="mono">이름</dt><dd>김재원</dd></div>
-        <div class="fact rv" style="--i:1"><dt class="mono">성별</dt><dd>남</dd></div>
-        <div class="fact rv" style="--i:2"><dt class="mono">최종학력</dt><dd>나사렛대학교<small class="mono">2017.03 ~ 2023.01</small></dd></div>
-      </dl>
+      <dl class="facts">${pr.facts.map((f, k) => `<div class="fact rv"${i(k)}><dt class="mono">${e(f.label)}</dt><dd>${e(f.value)}${f.note ? `<small class="mono">${e(f.note)}</small>` : ''}</dd></div>`).join('')}</dl>
     </div>
   </section>
 
-  <!-- 03 -->
   <section class="ch" id="training" data-form="2" data-name="03 — TRAINING">
-    <div class="eyebrow mono rv">03 / Training</div>
-    <h2 class="ko"><span class="mask"><span>교육 수강</span></span></h2>
-
-    <article class="course">
+    <div class="eyebrow mono rv">${e(tr.eyebrow)}</div>
+    <h2 class="ko">${mask(tr.title)}</h2>
+    ${tr.courses.map(c => `<article class="course">
       <header class="pin">
-        <span class="mono rv">2023.01 ~ 2024.01</span>
-        <h3 class="rv" style="--i:1">어소트락 아카데미</h3>
-        <span class="mono rv" style="--i:2">커리큘럼 04</span>
+        <span class="mono rv">${e(c.period)}</span>
+        <h3 class="rv" style="--i:1">${e(c.name)}</h3>
+        <span class="mono rv" style="--i:2">커리큘럼 ${p2(c.subjects.length)}</span>
       </header>
-      <ol class="subjects">
-        <li class="rv"><span class="mono">01</span>C / C++ / 자료구조 / STL / 알고리즘</li>
-        <li class="rv" style="--i:1"><span class="mono">02</span>Win32API 2D 게임 프로그래밍</li>
-        <li class="rv" style="--i:2"><span class="mono">03</span>DirectX 11 2D 게임 프로그래밍</li>
-        <li class="rv" style="--i:3"><span class="mono">04</span>DirectX 11 3D 게임 프로그래밍 / 고급 렌더링</li>
-      </ol>
-    </article>
-
-    <article class="course">
-      <header class="pin">
-        <span class="mono rv">2026.07 ~ 2026.12</span>
-        <h3 class="rv" style="--i:1">현대오토에버 모빌리티SW스쿨</h3>
-        <span class="mono rv" style="--i:2">커리큘럼 12</span>
-      </header>
-      <ol class="subjects two">
-        <li class="rv"><span class="mono">01</span>스마트팩토리 생산관리(MES), 품질관리</li>
-        <li class="rv" style="--i:1"><span class="mono">02</span>CPS / PHM</li>
-        <li class="rv" style="--i:2"><span class="mono">03</span>Python 프로그래밍 · 데이터 분석</li>
-        <li class="rv" style="--i:3"><span class="mono">04</span>C# 프로그래밍</li>
-        <li class="rv" style="--i:4"><span class="mono">05</span>머신비전 시스템 구현</li>
-        <li class="rv" style="--i:5"><span class="mono">06</span>JAVA 프로그래밍</li>
-        <li class="rv" style="--i:6"><span class="mono">07</span>SQL 프로그래밍</li>
-        <li class="rv" style="--i:7"><span class="mono">08</span>Vue · React 프로그래밍</li>
-        <li class="rv" style="--i:8"><span class="mono">09</span>도커 · 쿠버네티스</li>
-        <li class="rv" style="--i:9"><span class="mono">10</span>SFaaS · SCADA</li>
-        <li class="rv" style="--i:10"><span class="mono">11</span>Unreal</li>
-        <li class="rv" style="--i:11"><span class="mono">12</span>디지털 트윈 및 시뮬레이터</li>
-      </ol>
-    </article>
+      <ol class="subjects${c.subjects.length > 6 ? ' two' : ''}">${c.subjects.map((s, k) => `<li class="rv"${i(k)}><span class="mono">${p2(k + 1)}</span>${e(s)}</li>`).join('')}</ol>
+    </article>`).join('')}
   </section>
 
-  <div class="marquee" aria-hidden="true"><div id="mq1">
-    <span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span><span>AI × 트레이딩</span><span>셀프 호스팅</span><span>실시간 웹</span><span>게임 서버</span>
-  </div></div>
+  <div class="marquee" aria-hidden="true"><div id="mq1">${mq.map(m => `<span>${e(m)}</span>`).join('')}</div></div>
 
-  <!-- 04 -->
   <section class="ch" id="principles" data-form="3" data-name="04 — PRINCIPLES">
     <div class="split">
       <div class="pin">
-        <div class="eyebrow mono rv">04 / How I work</div>
-        <h2 class="ko"><span class="mask"><span>개발할 때</span></span><span class="mask" style="--i:1"><span>지키는 네 가지</span></span></h2>
-        <p class="lead rv" style="--i:2">프로젝트 세 개를 만들면서 굳어진 습관입니다.</p>
+        <div class="eyebrow mono rv">${e(pc.eyebrow)}</div>
+        <h2 class="ko">${mask(pc.title)}</h2>
+        <p class="lead rv" style="--i:2">${e(pc.lead)}</p>
       </div>
-      <ol class="rules">
-        <li class="rule"><span class="mono">01</span><h3>배포까지 한다</h3><p>내 컴퓨터에서만 돌아가면 아직 덜 만든 겁니다. 주소를 열어서 다른 사람이 써 보게 합니다.</p></li>
-        <li class="rule"><span class="mono">02</span><h3>판정은 서버가 한다</h3><p>누가 종을 먼저 쳤는지, 거기에 돌을 둘 수 있는지는 서버에서만 정합니다. 화면 쪽 코드를 건드려도 결과는 안 바뀝니다.</p></li>
-        <li class="rule"><span class="mono">03</span><h3>위험한 코드는 한곳에 모은다</h3><p>주문을 넣고 손절하는 코드는 C++ 프로세스 하나에만 있습니다. 나머지 프로세스는 돈에 손을 못 댑니다.</p></li>
-        <li class="rule"><span class="mono">04</span><h3>테스트를 통과해야 올린다</h3><p>게임 규칙과 API는 자동 테스트를 돌려 보고 나서 올립니다.</p></li>
-      </ol>
+      <ol class="rules">${pc.rules.map((r, k) => `<li class="rule"><span class="mono">${p2(k + 1)}</span><h3>${e(r.title)}</h3><p>${e(r.text)}</p></li>`).join('')}</ol>
     </div>
   </section>
 
-  <!-- 05 -->
   <section class="ch" id="projects" data-form="4" data-name="05 — PROJECTS">
     <div class="h-wrap">
       <div class="h-head">
         <div>
-          <div class="eyebrow mono rv">05 / Selected work</div>
-          <h2><span class="mask"><span>Projects</span></span></h2>
+          <div class="eyebrow mono rv">${e(pj.eyebrow)}</div>
+          <h2>${mask(pj.title)}</h2>
         </div>
-        <div class="mono count"><b id="pNow" style="color:var(--fg)">01</b> / 03</div>
+        <div class="mono count"><b id="pNow" style="color:var(--fg)">01</b> / ${p2(pj.cards.length)}</div>
       </div>
-      <div class="h-track" id="hTrack">
-        <article class="card">
-          <header><span class="no">01</span><span class="badge live mono"><i></i>Live · 2026.10</span></header>
-          <h3>실시간 온라인 오목</h3>
+      <div class="h-track" id="hTrack">${pj.cards.map((c, k) => `<article class="card">
+          <header><span class="no">${p2(k + 1)}</span><span class="badge ${c.live ? 'live' : 'dev'} mono"><i></i>${e(c.status)}</span></header>
+          <h3>${e(c.name)}</h3>
           <dl>
-            <div><dt class="mono">만든 이유</dt><dd>친구들이랑 설치 없이 브라우저에서 오목을 두고 싶었습니다. 1대1도 하고 2대2도 하고요.</dd></div>
-            <div><dt class="mono">만든 것</dt><dd>렌주룰 금수(삼삼, 사사, 장목)를 판정합니다. 2대2 팀전, 관전, 채팅, 무승부와 재대국 신청, 전적 랭킹이 있고, 연결이 끊겨도 20초 안에 돌아오면 이어서 둘 수 있습니다.</dd></div>
+            <div><dt class="mono">${e(pj.whyLabel)}</dt><dd>${e(c.why)}</dd></div>
+            <div><dt class="mono">${e(pj.whatLabel)}</dt><dd>${e(c.what)}</dd></div>
           </dl>
-          <div class="tags mono"><span>React</span><span>TypeScript</span><span>Node.js</span><span>Socket.IO</span><span>Docker</span></div>
-          <div class="links"><a class="btn" href="https://wodnjs.com/omok/">플레이</a><a class="btn ghost" href="https://github.com/easycd/Concave_Game">저장소</a></div>
-        </article>
-        <article class="card">
-          <header><span class="no">02</span><span class="badge live mono"><i></i>Live · 2026.10</span></header>
-          <h3>8인 온라인 할리갈리</h3>
-          <dl>
-            <div><dt class="mono">만든 이유</dt><dd>할리갈리는 누가 종을 먼저 쳤느냐로 승부가 갈립니다. 그걸 공정하게 가리는 게 제일 어려웠습니다.</dd></div>
-            <div><dt class="mono">만든 것</dt><dd>카드와 종 판정은 전부 서버에서 합니다. 2명부터 8명까지 한 방에서 할 수 있고, 잘못 치면 벌칙을 받습니다. 혼자 시험해 볼 수 있는 봇이 있고, 연결이 끊겨도 30초 동안은 자리를 지켜 줍니다.</dd></div>
-          </dl>
-          <div class="tags mono"><span>JavaScript</span><span>Node.js</span><span>SSE</span><span>Liquid Glass UI</span></div>
-          <div class="links"><a class="btn" href="https://wodnjs.com/haligali/">플레이</a><a class="btn ghost" href="https://github.com/easycd/Halli_Galli">저장소</a></div>
-        </article>
-        <article class="card">
-          <header><span class="no">03</span><span class="badge dev mono"><i></i>개발 중 · 2026.10</span></header>
-          <h3>나스닥 AI 자동매매</h3>
-          <dl>
-            <div><dt class="mono">만든 이유</dt><dd>AI한테 매매를 통째로 맡기는 건 위험하다고 생각했습니다. 그래서 살지 말지는 규칙이 정하고, AI는 말리는 역할만 합니다.</dd></div>
-            <div><dt class="mono">만든 것</dt><dd>1분봉마다 전략 4개가 신호를 냅니다. 그 신호를 뉴스, VIX, Claude의 판단으로 한 번 더 걸러서 주문합니다. 손절 주문은 진입과 동시에 걸리고, 프로세스 9개가 일을 나눠 맡습니다.</dd></div>
-          </dl>
-          <div class="tags mono"><span>C++23</span><span>Python</span><span>Svelte</span><span>gRPC</span><span>Claude</span></div>
-          <div class="links"><span class="mono">아직 공개하지 않았습니다</span></div>
-        </article>
-      </div>
+          <div class="tags mono">${c.tags.map(t => `<span>${e(t)}</span>`).join('')}</div>
+          <div class="links">${c.links.length ? btns(c.links) : `<span class="mono">${e(c.note)}</span>`}</div>
+        </article>`).join('')}</div>
     </div>
   </section>
 
-  <!-- 04 -->
   <section class="ch" id="stack" data-form="5" data-name="06 — STACK">
-    <div class="eyebrow mono rv">06 / Tools in production</div>
-    <h2><span class="mask"><span>Stack</span></span></h2>
-    <p class="lead rv" style="--i:1">옆에 적은 건 어디에 썼는지입니다.</p>
-    <div class="groups">
-      <div class="group rv"><h3 class="mono">Languages</h3><ul>
-        <li><b>TypeScript</b><span class="mono">오목</span></li><li><b>Python</b><span class="mono">NQT · FastAPI</span></li><li><b>C++23</b><span class="mono">매매 핵심</span></li><li><b>JavaScript</b><span class="mono">할리갈리</span></li></ul></div>
-      <div class="group rv" style="--i:1"><h3 class="mono">Frontend</h3><ul>
-        <li><b>React 18</b><span class="mono">오목 · 홈</span></li><li><b>Svelte</b><span class="mono">NQT 화면</span></li><li><b>Vite</b><span class="mono">빌드</span></li><li><b>SSE · Socket.IO</b><span class="mono">실시간</span></li></ul></div>
-      <div class="group rv" style="--i:2"><h3 class="mono">Backend</h3><ul>
-        <li><b>FastAPI</b><span class="mono">API</span></li><li><b>Node.js</b><span class="mono">홈 · 게임</span></li><li><b>gRPC</b><span class="mono">프로세스 간</span></li><li><b>SQLite</b><span class="mono">회원</span></li></ul></div>
-      <div class="group rv" style="--i:3"><h3 class="mono">Infra</h3><ul>
-        <li><b>Linux 홈서버</b><span class="mono">운영</span></li><li><b>systemd</b><span class="mono">서비스</span></li><li><b>Cloudflare Tunnel</b><span class="mono">공개</span></li><li><b>AWS Lightsail</b><span class="mono">중계</span></li></ul></div>
-    </div>
+    <div class="eyebrow mono rv">${e(st.eyebrow)}</div>
+    <h2>${mask(st.title)}</h2>
+    <p class="lead rv" style="--i:1">${e(st.lead)}</p>
+    <div class="groups">${st.groups.map((g, k) => `<div class="group rv"${i(k)}><h3 class="mono">${e(g.name)}</h3><ul>${g.items.map(t => `<li><b>${e(t.name)}</b><span class="mono">${e(t.used)}</span></li>`).join('')}</ul></div>`).join('')}</div>
   </section>
 
-  <!-- 05 -->
   <section class="ch" id="log" data-form="6" data-name="07 — LOG">
-    <div class="eyebrow mono rv">07 / Timeline</div>
-    <h2><span class="mask"><span>Log</span></span></h2>
+    <div class="eyebrow mono rv">${e(lg.eyebrow)}</div>
+    <h2>${mask(lg.title)}</h2>
     <div class="log" id="logBox">
       <span class="bar"><i id="logFill"></i></span>
-      <div class="entry rv"><span class="mono">2026.11 · Project</span><h3>통합 로그인과 관리자 화면</h3><p>세 서비스 로그인을 하나로 합쳤습니다. 서버 상태와 접속 기록을 보는 관리자 화면도 만들었습니다.</p></div>
-      <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>할리갈리, 나스닥 자동매매 시작</h3><p>10월 13일에 자동매매, 27일에 할리갈리 첫 커밋을 올렸습니다.</p></div>
-      <div class="entry rv"><span class="mono">2026.10 · Project</span><h3>실시간 온라인 오목 시작</h3><p>10월 5일에 첫 커밋을 올렸습니다. 지금은 wodnjs.com/omok에서 돌아가고 있습니다.</p></div>
-      <div class="entry rv"><span class="mono">2026.07 ~ 2026.12 · Training</span><h3>현대오토에버 모빌리티SW스쿨</h3><p>스마트팩토리, 머신비전, 디지털 트윈까지 12개 과정</p></div>
-      <div class="entry rv"><span class="mono">2023.01 ~ 2024.01 · Training</span><h3>어소트락 아카데미</h3><p>C++와 DirectX 11로 2D, 3D 게임 프로그래밍</p></div>
-      <div class="entry rv"><span class="mono">2017.03 ~ 2023.01 · Education</span><h3>나사렛대학교</h3></div>
-      <div class="entry todo rv"><span class="mono">연도 · Certificate<span class="todo-tag">입력 필요</span></span><h3>자격증 이름 (예: 정보처리기사)</h3><p>취득일, 발급 기관</p></div>
+      ${lg.entries.map(n => `<div class="entry${n.todo ? ' todo' : ''} rv"><span class="mono">${e(n.when)}${n.todo ? '<span class="todo-tag">입력 필요</span>' : ''}</span><h3>${e(n.title)}</h3>${n.text ? `<p>${e(n.text)}</p>` : ''}</div>`).join('')}
     </div>
   </section>
 
-  <!-- 06 -->
   <section class="ch" id="contact" data-form="7" data-name="08 — CONTACT">
-    <div class="eyebrow mono rv">08 / Contact</div>
-    <h1><span class="mask"><span>Say Hello.</span></span></h1>
-    <p class="lead rv" style="--i:2">코드는 GitHub에, 돌아가고 있는 서비스는 wodnjs.com에 있습니다.</p>
+    <div class="eyebrow mono rv">${e(ct.eyebrow)}</div>
+    <h1>${mask(ct.title)}</h1>
+    <p class="lead rv" style="--i:2">${e(ct.lead)}</p>
     <div class="links rv" style="--i:3">
-      <a class="btn" href="https://github.com/easycd">GitHub</a>
-      <a class="btn ghost" href="https://wodnjs.com">wodnjs.com</a>
-      <span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>
+      ${btns(ct.links)}
+      ${ct.email ? `<a class="btn ghost" href="mailto:${e(ct.email)}">${e(ct.email)}</a>` : '<span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>'}
     </div>
-  </section>
-</main>
-
-<footer class="mono">
-  <span>© 2026 Kim Jaewon · wodnjs.com</span>
-  <button type="button" id="replay">인트로 다시 보기</button>
-</footer>
+  </section>`;
+  document.getElementById('footText').textContent = C.footer;
+})();
+</script>
 
 <script>
 (() => {
@@ -693,7 +619,7 @@ footer button { font: inherit; color: inherit; background: none; border: 0; padd
     if (pinned) {
       const travel = +projects.dataset.travel || 0, q = clamp01((y - projects.offsetTop) / Math.max(1, travel));
       hTrack.style.transform = `translate3d(${-q * travel}px,0,0)`;
-      $('pNow').textContent = pad(Math.min(3, 1 + Math.round(q * 2)), 2);
+      { const nc = hTrack.children.length; $('pNow').textContent = pad(Math.min(nc, 1 + Math.round(q * (nc - 1))), 2); }
     }
 
     // log: the line fills as far as you have read
