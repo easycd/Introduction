@@ -190,8 +190,8 @@ window.CONTENT = {
   // 08 연락처
   contact: {
     eyebrow: "08 / Contact",
-    title: ["Say Hello."],
-    lead: "코드는 GitHub에, 돌아가고 있는 서비스는 wodnjs.com에 있습니다.",
+    title: ["Thanks"],
+    lead: "코드는 GitHub, 서비스는 wodnjs.com 배포.",
     links: [
       { text: "GitHub", url: "https://github.com/easycd" },
       { text: "wodnjs.com", url: "https://wodnjs.com" },
