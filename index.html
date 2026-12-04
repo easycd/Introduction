@@ -105,10 +105,12 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 
 /* 02 profile */
 .facts { margin: 0; display: grid; }
-.fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 30px 0; border-top: 1px solid var(--line); }
+.fact { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--line); }
 .fact:last-child { border-bottom: 1px solid var(--line); }
-.fact dd { margin: 0; font-weight: 900; font-size: clamp(1.6rem, 3.6vw, 2.8rem); line-height: 1.2; letter-spacing: -.03em; }
-.fact dd small { display: block; margin-top: 10px; font-weight: 400; }
+.fact dd { margin: 0; font-weight: 900; font-size: clamp(1.25rem, 2.3vw, 1.8rem); line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.fact dd a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--dim); }
+.fact dd a:hover, .fact dd a:focus-visible { text-decoration-color: var(--fg); }
+.fact dd small { display: block; margin-top: 8px; font-weight: 400; }
 
 /* 03 training: course title stays put while its subjects scroll past */
 #training { justify-content: flex-start; }
@@ -279,7 +281,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
         <h2 class="ko">${mask(pr.title)}</h2>
         <p class="mono rv" style="--i:1;margin:18px 0 0">${e(pr.sub)}</p>
       </div>
-      <dl class="facts">${pr.facts.map((f, k) => `<div class="fact rv"${i(k)}><dt class="mono">${e(f.label)}</dt><dd>${e(f.value)}${f.note ? `<small class="mono">${e(f.note)}</small>` : ''}</dd></div>`).join('')}</dl>
+      <dl class="facts">${pr.facts.map((f, k) => `<div class="fact rv"${i(k)}><dt class="mono">${e(f.label)}</dt><dd>${f.url ? `<a href="${e(f.url)}">${e(f.value)}</a>` : e(f.value)}${f.note ? `<small class="mono">${e(f.note)}</small>` : ''}</dd></div>`).join('')}</dl>
     </div>
   </section>
 

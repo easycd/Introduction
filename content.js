@@ -29,10 +29,16 @@ window.CONTENT = {
     title: ["김재원"],
     sub: "Kim Jae Won",
     // note는 옆에 작게 붙는 글자입니다. 없으면 "" 로 둡니다.
+    // url을 적으면 그 글자를 누를 때 해당 주소로 갑니다.
     facts: [
       { label: "이름", value: "김재원", note: "" },
-      { label: "성별", value: "남", note: "" },
-      { label: "최종학력", value: "나사렛대학교", note: "2017.03 ~ 2023.01" },
+      { label: "생년", value: "1998년생", note: "" },
+      { label: "최종학력", value: "나사렛대학교", note: "IT융합학부 · 2017.03 ~ 2023.01" },
+      { label: "병역", value: "육군 만기 전역", note: "2018.04 ~ 2019.12" },
+      { label: "거주지", value: "충남 천안, 경기도 용인", note: "" },
+      { label: "희망 분야", value: "SW 개발, 스마트팩토리", note: "" },
+      { label: "이메일", value: "cyc05037@naver.com", note: "", url: "mailto:cyc05037@naver.com" },
+      { label: "GitHub", value: "github.com/easycd", note: "", url: "https://github.com/easycd" },
     ],
   },
 
@@ -194,7 +200,7 @@ window.CONTENT = {
       { text: "wodnjs.com", url: "https://wodnjs.com" },
     ],
     // 공개할 이메일을 적으면 버튼으로 나옵니다. 비워 두면 "입력 필요" 표시가 나옵니다.
-    email: "",
+    email: "cyc05037@naver.com",
   },
 
   footer: "© 2026 Kim Jaewon · wodnjs.com",
