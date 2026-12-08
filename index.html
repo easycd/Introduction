@@ -318,6 +318,26 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 <!-- content.js is fetched fresh every visit, so edits show up without a hard refresh -->
 <script>document.write('<script src="content.js?v=' + Date.now() + '"><\/script>');</script>
 <script>
+/* 서버에 새 버전이 올라가면 열려 있는 창을 한 번 새로 고칩니다 (wodnjs.com 에서만 동작) */
+(function () {
+  if (!/^https?:$/.test(location.protocol) || !/(^|\.)wodnjs\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) return;
+  let seen = null;
+  const check = () => fetch('build.json', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (!d || !d.build) return;
+      if (seen === null) { seen = d.build; return; }
+      if (d.build === seen || sessionStorage.getItem('intro-reloaded') === d.build) return;
+      sessionStorage.setItem('intro-reloaded', d.build);
+      location.reload();
+    })
+    .catch(() => {});
+  check();
+  setInterval(() => { if (!document.hidden) check(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
+</script>
+<script>
 // Builds the page text from content.js. Edit the words there, not here.
 (() => {
   const C = window.CONTENT;
@@ -715,6 +735,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
 
   let lastSlate = '';
   function onScroll() {
+    if (!anchors.length) return;   // 인트로가 끝나기 전에 온 스크롤 이벤트
     const y = scrollY, vh = innerHeight, c = y + vh / 2;
     const max = Math.max(1, document.documentElement.scrollHeight - vh), prog = clamp01(y / max);
 
