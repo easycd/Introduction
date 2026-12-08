@@ -171,8 +171,8 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tags span { border: 1px solid var(--line); padding: 3px 9px; color: var(--dim); }
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--fg); padding: 0 20px; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; background: var(--bg); transition: background .2s, color .2s; }
-.btn:hover { background: var(--fg); color: var(--bg); }
+.btn { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--fg); border: 1px solid var(--dim); padding: 0 20px; min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; background: var(--bg); transition: background .2s, color .2s; }
+.btn:hover, .btn:focus-visible { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.ghost { border-color: var(--faint); color: #c9c9cc; }
 .btn.ghost:hover { background: var(--bg); color: var(--fg); border-color: var(--dim); }
 @media (max-width: 760px), (max-height: 640px) {   /* small screens: plain vertical stack, no pin */
@@ -336,7 +336,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   const kinds = (C.projects.tagKinds || []), tagColor = {};
   kinds.forEach(k => k.tags.forEach(t => { if (/^#[0-9a-f]{3,8}$/i.test(k.color)) tagColor[t.toLowerCase()] = k.color; }));
   const tag = t => { const c = tagColor[String(t).toLowerCase()]; return `<span${c ? ` style="--tc:${c}"` : ''}>${e(t)}</span>`; };
-  const btns = links => links.map((l, k) => `<a class="btn${k ? ' ghost' : ''}" href="${e(l.url)}">${e(l.text)}</a>`).join('');
+  const btns = links => links.map((l, k) => `<a class="btn" href="${e(l.url)}">${e(l.text)}</a>`).join('');
   const { hero: h, profile: pr, training: tr, principles: pc, projects: pj, stack: st, log: lg, contact: ct } = C;
   // two identical halves, so sliding by half the width loops without a seam
   const half = []; while (C.marquee.length && (half.length < 12 || half.length % 2)) half.push(...C.marquee);
@@ -457,7 +457,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     <p class="lead rv" style="--i:2">${br(ct.lead)}</p>
     <div class="links rv" style="--i:3">
       ${btns(ct.links)}
-      ${ct.email ? `<a class="btn ghost" href="mailto:${e(ct.email)}">${e(ct.email)}</a>` : '<span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>'}
+      ${ct.email ? `<a class="btn" href="mailto:${e(ct.email)}">${e(ct.email)}</a>` : '<span class="mono" style="align-self:center"><span class="todo-tag" style="margin:0">공개 이메일 입력 필요</span></span>'}
     </div>
   </section>`;
   document.getElementById('footText').textContent = C.footer;
