@@ -132,10 +132,10 @@ h2 { font-size: clamp(2.2rem, 7vw, 5.6rem); }
 .subjects li.rv { transition-delay: calc(var(--i, 0) * 45ms); }
 
 /* marquee that keeps flowing to the left */
-.marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; background: var(--panel); position: relative; z-index: 2; }
+.marquee { overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; background: #060607; position: relative; z-index: 2; }
 .marquee div { display: flex; width: max-content; white-space: nowrap; will-change: transform; animation: mq var(--mq, 40s) linear infinite; font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 4.6rem); line-height: 1; text-transform: uppercase; }
 .marquee span { padding-right: 48px; }
-.marquee span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--dim); }
+.marquee span:nth-child(even) { color: #060607; -webkit-text-stroke: 2px var(--dim); paint-order: stroke fill; }   /* fill is painted over the stroke, so the overlapping strokes inside Korean glyphs do not show */
 @keyframes mq { to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .marquee div { animation: none; } }
 
