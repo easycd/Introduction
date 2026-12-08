@@ -33,7 +33,7 @@ window.CONTENT = {
     facts: [
       { label: "이름", value: "김재원", note: "" },
       { label: "생년", value: "1998년생", note: "" },
-      { label: "최종학력", value: "나사렛대학교", note: "IT융합학부 · 2017.03 ~ 2023.01" },
+      { label: "최종학력", value: "나사렛대학교", note: "IT융합학부 · 2017.03 ~ 2023.02" },
       { label: "병역", value: "육군 만기 전역", note: "2018.04 ~ 2019.12" },
       { label: "거주지", value: "충남 천안, 경기도 용인", note: "" },
       { label: "희망 분야", value: "SW 개발, 스마트팩토리", note: "" },
