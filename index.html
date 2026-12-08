@@ -39,6 +39,10 @@ a { color: inherit; }
 #field { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; }
 
 .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); font-variant-numeric: tabular-nums; }
+/* Korean labels: the code font has no Hangul, so they fell back to a wide-spaced system font. Set them in the body font instead. */
+.kr { font-family: var(--body) !important; font-size: 13px; letter-spacing: 0 !important; text-transform: none !important; font-weight: 400; }
+.mono.kr { color: #a6a6ab; }
+.fact dd small.mono, .work .when, .award .y { font-family: var(--body); font-size: 13px; letter-spacing: 0; color: #a6a6ab; }   /* dates next to Korean labels match them */
 
 /* ---------- intro HUD ---------- */
 .hud { position: fixed; z-index: 30; white-space: nowrap; transition: opacity .5s ease; pointer-events: none; }
@@ -457,6 +461,10 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     </div>
   </section>`;
   document.getElementById('footText').textContent = C.footer;
+  // mark every small label that holds Korean, so it gets the body font (see .kr)
+  document.querySelectorAll('.mono, .mono > span, .btn, .chip, .skip, .pz, footer button').forEach(el => {
+    if ([...el.childNodes].some(n => n.nodeType === 3 && /[\u3131-\u318e\uac00-\ud7a3]/.test(n.nodeValue))) el.classList.add('kr');
+  });
 
   // project index: category buttons
   const chips = [...document.querySelectorAll('#filters .chip')], works = [...document.querySelectorAll('#works-list .work')];
