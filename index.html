@@ -470,6 +470,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   const chips = [...document.querySelectorAll('#filters .chip')], works = [...document.querySelectorAll('#works-list .work')];
   chips.forEach(c => c.addEventListener('click', () => {
     chips.forEach(x => x.setAttribute('aria-pressed', x === c));
+    window.projGroup = chips.indexOf(c) - 1;   // the background lights this category's cluster (-1: all)
     works.forEach(w => { w.hidden = !!c.dataset.g && w.dataset.g !== c.dataset.g; if (!w.hidden) w.classList.add('in'); });
     const y = scrollY; dispatchEvent(new Event('resize'));   // section height changed, re-measure the scroll anchors
     scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y));   // keep the list where it was
@@ -541,6 +542,31 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   // ---- formations: where dot p sits in chapter k at time t ----------------
   // out = [x, y, z, alpha]; world is seen from +z, x right, y up.
   let burstFlow = 0;
+  // The background shapes are built from the page content (content.js), so they follow it when it changes.
+  const CC = window.CONTENT || {}, PJ = CC.projects || {};
+  const M = {
+    about: (CC.about && CC.about.cards.length) || 3,
+    courses: CC.training && CC.training.courses.length ? CC.training.courses.map(c => Math.max(1, c.subjects.length)) : [4, 12],
+    rules: (CC.principles && CC.principles.rules.length) || 4,
+    groups: PJ.groups && PJ.groups.length ? PJ.groups.map(g => Math.max(1, (PJ.all || []).filter(w => w.group === g).length)) : [3, 3, 3],
+    stack: (CC.stack && CC.stack.groups.length) || 4,
+    log: (CC.log && CC.log.entries.length) || 6
+  };
+  M.steps = M.courses.reduce((a, b) => a + b, 0);
+  M.projects = M.groups.reduce((a, b) => a + b, 0);
+  M.owner = []; M.slot = [];           // project index -> its group and its place in that group
+  M.groups.forEach((n, g) => { for (let k = 0; k < n; k++) { M.owner.push(g); M.slot.push(k); } });
+  M.stepSlot = [];                     // step index -> column, leaving one empty column between courses
+  M.courses.forEach((n, c) => { for (let k = 0; k < n; k++) M.stepSlot.push(M.stepSlot.length + c); });
+  // what the reader is on right now: the rule nearest the middle, the project filter that is pressed
+  let actRule = -1;
+  const glowR = new Float32Array(M.rules), glowG = new Float32Array(M.groups.length);
+  function easeGlow(dt) {
+    const k = Math.min(1, dt * 5), ag = window.projGroup == null ? -1 : window.projGroup;
+    for (let j = 0; j < glowR.length; j++) glowR[j] += ((j === actRule ? 1 : 0.16) - glowR[j]) * k;
+    for (let j = 0; j < glowG.length; j++) glowG[j] += ((ag < 0 ? 0.7 : j === ag ? 1 : 0.1) - glowG[j]) * k;
+  }
+
   function form(k, p, t, out) {
     switch (k) {
       case 0: {   // hero: slowly turning sphere
@@ -552,54 +578,61 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
         out[3] = (0.25 + 0.6 * (z2 + 1) / 2) * (0.6 + 0.4 * p.tw) * (wide ? 1 : 0.45);   // on phones it sits behind the title, so keep it faint
         break;
       }
-      case 1: {   // profile: one wide ring around the page
-        const a = p.r1 * 6.2832 + t * 0.1, r = B * 0.92 + (p.r2 - .5) * 0.07 * (p.r3 < 0.3 ? 4 : 1);
-        const x = Math.cos(a) * r, z = Math.sin(a) * r, y = (p.r3 - .5) * 0.05;
+      case 1: {   // profile: one ring, and one small cluster riding on it for each About Me card
+        const sat = p.r3 < 0.2, j = p.i % M.about;
+        let x, y, z;
+        if (sat) {
+          const a = j / M.about * 6.2832 + t * 0.1, r = B * 0.92, q = 0.075 * B * Math.cbrt(p.r2);
+          x = Math.cos(a) * r + p.sx * q; z = Math.sin(a) * r + p.sz * q; y = p.sy * q;
+        } else {
+          const a = p.r1 * 6.2832 + t * 0.1, r = B * 0.92 + (p.r2 - .5) * 0.07 * (p.r3 < 0.42 ? 4 : 1);
+          x = Math.cos(a) * r; z = Math.sin(a) * r; y = (p.r3 - .5) * 0.05;
+        }
         const y2 = y * 0.42 - z * 0.91, z2 = y * 0.91 + z * 0.42;
         out[0] = x * 0.97 - y2 * 0.24; out[1] = x * 0.24 + y2 * 0.97; out[2] = z2 - 0.3;
-        out[3] = 0.22 + 0.4 * p.tw;
+        out[3] = sat ? 0.5 + 0.4 * p.tw : 0.22 + 0.4 * p.tw;
         break;
       }
-      case 2: {   // training: steps climbing left to right
-        const n = wide ? 12 : 7, j = Math.min(n - 1, p.r1 * n | 0), top = p.r3 < 0.34;
-        const h = (0.12 + (j + 1) / n * 0.5) * HH * (0.96 + 0.04 * Math.sin(t * 0.8 + j));
-        out[0] = (-1 + (j + ((p.r1 * n) % 1) * 0.82) * 2 / n) * HW * 1.02;
+      case 2: {   // training: one step per subject, a gap between courses, climbing left to right
+        const n = M.steps, cols = M.stepSlot[n - 1] + 1, j = Math.min(n - 1, p.r1 * n | 0), top = p.r3 < 0.34;
+        const h = (0.1 + (j + 1) / n * 0.52) * HH * (0.96 + 0.04 * Math.sin(t * 0.8 + j));
+        out[0] = (-1 + (M.stepSlot[j] + ((p.r1 * n) % 1) * 0.8) * 2 / cols) * HW * 1.02;
         out[1] = -HH * 1.02 + (top ? h : p.r2 * h); out[2] = (p.r3 - .5) * 0.25 - 0.3;
         out[3] = top ? 0.3 + 0.25 * p.tw : 0.05 + 0.1 * p.tw;
         break;
       }
-      case 3: {   // principles: rolling plane under the text
-        const x = (p.r1 * 2 - 1) * HW * 1.9, z = (p.r2 * 2 - 1.35) * 2.4;
-        out[0] = x; out[2] = z;
-        out[1] = -HH * 0.66 + 0.16 * Math.sin(x * 1.7 + t * 0.7) + 0.13 * Math.cos(z * 2.1 + t * 0.5);
-        out[3] = 0.4 + 0.4 * p.tw;
+      case 3: {   // principles: one flowing line per rule; the rule being read lights up
+        const n = M.rules, j = p.i % n, g = glowR[j];
+        const x = (p.r1 * 2 - 1) * HW * 1.15;
+        const y0 = -HH * (0.2 + 0.7 * (n > 1 ? j / (n - 1) : 0.5));
+        out[0] = x; out[2] = (p.r2 - .5) * 0.12 - 0.3;
+        out[1] = y0 + (0.035 + 0.03 * g) * HH * Math.sin(x * 1.5 + t * (0.5 + 0.06 * j) + j * 1.1) + (p.r3 - .5) * 0.012 * (p.r2 < 0.25 ? 6 : 1);
+        out[3] = (0.25 + 0.5 * p.tw) * g;
         break;
       }
-      case 4: {   // projects: three orbits around one core
-        const g = p.i % 3;
-        let x, y, z;
-        if (p.r3 < 0.1) { const r = 0.09 * B * Math.cbrt(p.r1); x = p.sx * r; y = p.sy * r; z = p.sz * r; }
-        else {
-          const r = (0.5 + 0.3 * g) * B + (p.r3 - .5) * 0.02, a = p.r1 * 6.2832 + t * (0.3 - 0.07 * g);
-          x = Math.cos(a) * r; z = Math.sin(a) * r; y = (p.r2 - .5) * 0.03;
-        }
-        const y2 = y * 0.3 - z * 0.95, z2 = y * 0.95 + z * 0.3;        // tilt toward the viewer
-        out[0] = x * 0.98 - y2 * 0.2; out[1] = x * 0.2 + y2 * 0.98 - HH * 0.05; out[2] = z2 - 0.4;
-        out[3] = 0.3 + 0.35 * p.tw;
+      case 4: {   // projects: one cluster per category, one small ball per project; the pressed filter lights its cluster
+        const G = M.groups.length, pi = p.i % M.projects, g = M.owner[pi], n = M.groups[g], line = p.r3 < 0.5;
+        const ca = g / G * 6.2832 + 1.2 + t * 0.03, cx = Math.cos(ca) * (wide ? HW * 0.62 : HW * 0.5), cy = Math.sin(ca) * HH * (wide ? 0.5 : 0.62);
+        const ro = (0.08 + 0.03 * n) * B, a = (line ? p.r1 : M.slot[pi] / n) * 6.2832 + t * (0.22 - 0.02 * g) * (g % 2 ? -1 : 1);
+        const q = line ? (p.r2 - .5) * 0.006 * B : 0.016 * B * p.r2 * p.r2;   // tight bright node, thin orbit line
+        const r = n === 1 ? (line ? ro : 0) : ro;
+        out[0] = cx + Math.cos(a) * r + p.sx * q; out[1] = cy + Math.sin(a) * r * 0.9 + p.sy * q - HH * 0.04; out[2] = p.sz * q - 0.4;
+        out[3] = (line ? 0.3 + 0.2 * p.tw : 0.6 + 0.4 * p.tw) * glowG[g];
         break;
       }
-      case 5: {   // stack: a lattice with a pulse running through it
-        const col = p.i % gridCols, row = (p.i / gridCols | 0) % gridRows;
-        const x = (col / (gridCols - 1) * 2 - 1) * HW * 1.06, y = (row / (gridRows - 1) * 2 - 1) * HH * 1.06;
-        const w = Math.sin(x * 1.5 + y * 1.2 - t * 0.9);
-        out[0] = x; out[1] = y; out[2] = 0.22 * w - 0.5;
-        out[3] = 0.1 + 0.5 * Math.pow(Math.max(0, w), 3);
+      case 5: {   // stack: one column of dots per stack group, a pulse running down each
+        const n = M.stack, j = p.i % n, bw = HW * 2.1 / n;
+        const x = -HW * 1.05 + (j + 0.5) * bw + (Math.round(p.r1 * 6) / 6 - .5) * bw * 0.62;
+        const y = (Math.round(p.r2 * 44) / 44 * 2 - 1) * HH * 1.06;
+        const w = Math.sin(y * 2.4 + t * 1.1 + j * 1.7);
+        out[0] = x; out[1] = y; out[2] = 0.18 * w - 0.5;
+        out[3] = 0.07 + 0.45 * Math.pow(Math.max(0, w), 3);
         break;
       }
       case 6: {   // log: a double helix beside the timeline
         const strand = p.i % 2, rung = p.r3 < 0.2;
-        const v = rung ? Math.round(p.r1 * 26) / 26 : p.r1;
-        const a = v * 15 + t * 0.5, r = 0.2 * B;
+        const v = rung ? ((p.r1 * M.log | 0) + 0.5) / M.log : p.r1;   // one rung per timeline entry
+        const a = v * (3 + M.log * 1.6) + t * 0.5, r = 0.2 * B;
         const k1 = rung ? (p.r2 * 2 - 1) : (strand ? 1 : -1);
         out[0] = Math.cos(a) * r * (wide ? 1 : 0.6) * k1 + (wide ? -HW * 0.52 : HW * 0.86);
         out[1] = (v * 2 - 1) * HH * 1.35; out[2] = Math.sin(a) * r * k1;
@@ -633,6 +666,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
   const TAU = Math.PI * 2, A = [0, 0, 0, 0], Bf = [0, 0, 0, 0];
   let flow = 0, fv = 0, fvTarget = 0, pointerX = 0, pointerY = 0, px = 0, py = 0;
   function frame(t, dt, e) {
+    easeGlow(dt);
     const cw = canvas.width, ch = canvas.height, hx = cw / 2, hy = ch / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
@@ -740,6 +774,7 @@ h1, h2, h3, p, dd, li { word-break: keep-all; overflow-wrap: break-word; }
     let best = null, bd = 1e9;
     for (const r of rules) { const b = r.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - vh * 0.5); if (d < bd) { bd = d; best = r; } }
     for (const r of rules) r.classList.toggle('on', r === best && bd < vh * 0.45);
+    actRule = bd < vh * 0.45 ? rules.indexOf(best) : -1;
 
     // projects: vertical scroll becomes sideways travel
     if (pinned) {
